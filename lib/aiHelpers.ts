@@ -15,7 +15,7 @@ const ALLOWED_IMPACT_LEVELS = new Set<TriageResult["impactLevel"]>([
 ]);
 
 const SUPPORTED_LANGUAGES: SupportedLanguage[] = ["en", "hi", "mr"];
-const MAX_SUMMARY_LENGTH = 600;
+const MAX_SUMMARY_LENGTH = 1200;
 const MAX_DRAFT_LENGTH = 6000;
 const MAX_MISSING_FIELDS = 20;
 const MAX_MISSING_FIELD_LENGTH = 100;
@@ -219,9 +219,19 @@ export function validateTriageOutput(
     return null;
   }
 
+  if (typeof raw.impactLevel !== "string") {
+    return null;
+  }
+
+  let normalizedImpact = String(raw.impactLevel).toLowerCase().trim();
+  if (normalizedImpact === "low") {
+    normalizedImpact = "none";
+  }
+
   if (
-    typeof raw.impactLevel !== "string" ||
-    !ALLOWED_IMPACT_LEVELS.has(raw.impactLevel as TriageResult["impactLevel"])
+    !ALLOWED_IMPACT_LEVELS.has(
+      normalizedImpact as TriageResult["impactLevel"]
+    )
   ) {
     return null;
   }
@@ -258,7 +268,7 @@ export function validateTriageOutput(
   }
 
   return {
-    impactLevel: raw.impactLevel as TriageResult["impactLevel"],
+    impactLevel: normalizedImpact as TriageResult["impactLevel"],
     affectedRuleIds,
     summary,
     source: "ai",

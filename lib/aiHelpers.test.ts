@@ -84,8 +84,8 @@ describe("classifyAiError", () => {
 describe("validateTriageOutput", () => {
   const knownRuleIds = COMPLIANCE_RULES.map((r) => r.id);
 
-  it("validates payload, filters unknown ruleIds, and caps summaries at 600 chars", () => {
-    const longText = "x".repeat(750);
+  it("validates payload, filters unknown ruleIds, and caps summaries at 1200 chars", () => {
+    const longText = "x".repeat(1400);
     const result = validateTriageOutput(
       {
         impactLevel: "high",
@@ -111,9 +111,31 @@ describe("validateTriageOutput", () => {
       "esic-registration",
       "epf-registration",
     ]);
-    expect(result?.summary.en).toHaveLength(600);
+    expect(result?.summary.en).toHaveLength(1200);
     expect(result?.summary.hi).toBe("हिन्दी सारांश");
     expect(result?.summary.mr).toBe("मराठी सारांश");
+  });
+
+  it("normalizes case/whitespace in impactLevel and maps low to none", () => {
+    const highResult = validateTriageOutput(
+      {
+        impactLevel: "  HIGH ",
+        affectedRuleIds: ["esic-registration"],
+        summary: { en: "Summary", hi: "सारांश", mr: "सारांश" },
+      },
+      knownRuleIds
+    );
+    expect(highResult?.impactLevel).toBe("high");
+
+    const lowResult = validateTriageOutput(
+      {
+        impactLevel: "low",
+        affectedRuleIds: [],
+        summary: { en: "No direct impact", hi: "कोई प्रभाव नहीं", mr: "कोणताही परिणाम नाही" },
+      },
+      knownRuleIds
+    );
+    expect(lowResult?.impactLevel).toBe("none");
   });
 
   it("rejects invalid impactLevel, non-array affectedRuleIds, or missing language", () => {

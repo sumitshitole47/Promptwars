@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Type, type Schema } from "@google/genai";
 import {
   classifyAiError,
   extractJson,
@@ -14,6 +15,31 @@ import { validateCircularText, validateProfile } from "@/lib/validators";
 import type { BusinessProfile } from "@/types/compliance";
 
 export const maxDuration = 30;
+
+const TRIAGE_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    impactLevel: {
+      type: Type.STRING,
+      format: "enum",
+      enum: ["high", "medium", "none"],
+    },
+    affectedRuleIds: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+    },
+    summary: {
+      type: Type.OBJECT,
+      properties: {
+        en: { type: Type.STRING },
+        hi: { type: Type.STRING },
+        mr: { type: Type.STRING },
+      },
+      required: ["en", "hi", "mr"],
+    },
+  },
+  required: ["impactLevel", "affectedRuleIds", "summary"],
+};
 
 export async function POST(request: Request) {
   const parsedBody = await parseJsonBodyWithLimit(request);
@@ -54,6 +80,7 @@ export async function POST(request: Request) {
 
   const client = getAiClient();
   if (!client) {
+    console.warn("[triage-circular] fallback:", "missing-key");
     return NextResponse.json(keywordTriage(sanitizedCircularText, validProfile), {
       status: 200,
     });
@@ -110,6 +137,7 @@ export async function POST(request: Request) {
       config: {
         systemInstruction,
         responseMimeType: "application/json",
+        responseSchema: TRIAGE_RESPONSE_SCHEMA,
         temperature: 0.2,
         abortSignal: AbortSignal.timeout(20000),
       },
@@ -120,9 +148,14 @@ export async function POST(request: Request) {
     if (validated) {
       return NextResponse.json(validated, { status: 200 });
     }
+    console.warn(
+      "[triage-circular] fallback:",
+      parsed === null ? "invalid-json" : "invalid-schema"
+    );
   } catch (err) {
     // Classify safely without logging secrets or returning raw error details.
-    void classifyAiError(err);
+    const reason = classifyAiError(err);
+    console.warn("[triage-circular] fallback:", reason);
   }
 
   return NextResponse.json(keywordTriage(sanitizedCircularText, validProfile), {
