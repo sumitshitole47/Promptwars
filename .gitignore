@@ -33,9 +33,7 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (keep .env.example trackable, ignore all real/local env files)
-.env
-.env.local
-.env*.local
+.env*
 !.env.example
 
 # vercel
@@ -44,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+GEMINI.md
+.agents/
