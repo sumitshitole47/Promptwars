@@ -1,0 +1,276 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { ArrowRight, RotateCcw, Sparkles, TrendingUp } from "lucide-react";
+import { simulateGrowthDiff } from "@/lib/complianceEngine";
+import { TRANSLATIONS } from "@/lib/i18n";
+import type { BusinessProfile, SupportedLanguage } from "@/types/compliance";
+
+interface GrowthSimulatorProps {
+  profile: BusinessProfile;
+  language: SupportedLanguage;
+}
+
+const INR_FORMATTER = new Intl.NumberFormat("en-IN");
+
+export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
+  const t = TRANSLATIONS[language];
+
+  const [trackedBase, setTrackedBase] = useState({
+    workers: profile.workers,
+    turnover: profile.annualTurnoverLakhs,
+    contract: profile.contractWorkers,
+  });
+  const [simWorkers, setSimWorkers] = useState<number>(profile.workers);
+  const [simTurnover, setSimTurnover] = useState<number>(
+    profile.annualTurnoverLakhs
+  );
+  const [simContractWorkers, setSimContractWorkers] = useState<number>(
+    profile.contractWorkers
+  );
+
+  // Re-baseline sliders when the active workshop profile changes
+  if (
+    trackedBase.workers !== profile.workers ||
+    trackedBase.turnover !== profile.annualTurnoverLakhs ||
+    trackedBase.contract !== profile.contractWorkers
+  ) {
+    setTrackedBase({
+      workers: profile.workers,
+      turnover: profile.annualTurnoverLakhs,
+      contract: profile.contractWorkers,
+    });
+    setSimWorkers(profile.workers);
+    setSimTurnover(profile.annualTurnoverLakhs);
+    setSimContractWorkers(profile.contractWorkers);
+  }
+
+  const workersMax = Math.max(100, profile.workers);
+  const turnoverMax = Math.max(1000, profile.annualTurnoverLakhs);
+  const contractMax = Math.max(100, profile.contractWorkers);
+
+  const newlyTriggered = useMemo(
+    () =>
+      simulateGrowthDiff(
+        profile,
+        simWorkers,
+        simTurnover,
+        simContractWorkers
+      ),
+    [profile, simWorkers, simTurnover, simContractWorkers]
+  );
+
+  function handleReset() {
+    setSimWorkers(profile.workers);
+    setSimTurnover(profile.annualTurnoverLakhs);
+    setSimContractWorkers(profile.contractWorkers);
+  }
+
+  return (
+    <section
+      aria-labelledby="growth-simulator-heading"
+      className="space-y-6"
+    >
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <TrendingUp
+                className="h-5 w-5 text-indigo-600"
+                aria-hidden="true"
+              />
+              <h2
+                id="growth-simulator-heading"
+                className="text-lg font-bold text-slate-900"
+              >
+                {t.simulator.title}
+              </h2>
+            </div>
+            <p className="mt-1 text-sm text-slate-600">
+              {t.simulator.subtitle}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            {t.simulator.resetSliders}
+          </button>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* Workers Slider */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="sim-workers-slider"
+                className="text-xs font-semibold text-slate-800"
+              >
+                {t.simulator.workersLabel}
+              </label>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-900 ring-1 ring-slate-200">
+                <span className="text-slate-500">{profile.workers}</span>
+                <ArrowRight className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                <span className="text-indigo-700">{simWorkers}</span>
+              </span>
+            </div>
+            <input
+              id="sim-workers-slider"
+              type="range"
+              min={0}
+              max={workersMax}
+              step={1}
+              value={simWorkers}
+              onChange={(e) => setSimWorkers(Number(e.target.value))}
+              className="mt-4 h-2 w-full cursor-pointer accent-indigo-600"
+            />
+            <div className="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
+              <span>0</span>
+              <span>
+                {t.simulator.currentLabel}: {profile.workers}
+              </span>
+              <span>{workersMax}</span>
+            </div>
+          </div>
+
+          {/* Turnover Slider */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="sim-turnover-slider"
+                className="text-xs font-semibold text-slate-800"
+              >
+                {t.simulator.turnoverLabel}
+              </label>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-900 ring-1 ring-slate-200">
+                <span className="text-slate-500">
+                  ₹{profile.annualTurnoverLakhs}L
+                </span>
+                <ArrowRight className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                <span className="text-indigo-700">₹{simTurnover}L</span>
+              </span>
+            </div>
+            <input
+              id="sim-turnover-slider"
+              type="range"
+              min={0}
+              max={turnoverMax}
+              step={1}
+              value={simTurnover}
+              onChange={(e) => setSimTurnover(Number(e.target.value))}
+              className="mt-4 h-2 w-full cursor-pointer accent-indigo-600"
+            />
+            <div className="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
+              <span>₹0L</span>
+              <span>
+                {t.simulator.currentLabel}: ₹{profile.annualTurnoverLakhs}L
+              </span>
+              <span>₹{turnoverMax}L</span>
+            </div>
+          </div>
+
+          {/* Contract Workers Slider */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="sim-contract-slider"
+                className="text-xs font-semibold text-slate-800"
+              >
+                {t.simulator.contractWorkersLabel}
+              </label>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-900 ring-1 ring-slate-200">
+                <span className="text-slate-500">
+                  {profile.contractWorkers}
+                </span>
+                <ArrowRight className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                <span className="text-indigo-700">{simContractWorkers}</span>
+              </span>
+            </div>
+            <input
+              id="sim-contract-slider"
+              type="range"
+              min={0}
+              max={contractMax}
+              step={1}
+              value={simContractWorkers}
+              onChange={(e) => setSimContractWorkers(Number(e.target.value))}
+              className="mt-4 h-2 w-full cursor-pointer accent-indigo-600"
+            />
+            <div className="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
+              <span>0</span>
+              <span>
+                {t.simulator.currentLabel}: {profile.contractWorkers}
+              </span>
+              <span>{contractMax}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Newly Triggered Rules Output */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-base font-bold text-slate-900">
+            {t.simulator.newlyTriggeredTitle}
+          </h3>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              newlyTriggered.length > 0
+                ? "bg-amber-100 text-amber-900"
+                : "bg-emerald-100 text-emerald-800"
+            }`}
+          >
+            {newlyTriggered.length} {t.simulator.newlyTriggeredCount}
+          </span>
+        </div>
+
+        {newlyTriggered.length === 0 ? (
+          <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+            <Sparkles
+              className="mx-auto h-6 w-6 text-slate-400"
+              aria-hidden="true"
+            />
+            <p className="mt-2 text-sm font-semibold text-slate-800">
+              {t.simulator.emptyTitle}
+            </p>
+            <p className="mt-1 text-xs text-slate-600">
+              {t.simulator.emptyBody}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {newlyTriggered.map((rule) => (
+              <article
+                key={rule.id}
+                className="rounded-xl border border-amber-200 bg-amber-50/40 p-4"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">
+                      {rule.name}
+                    </h4>
+                    <p className="mt-0.5 text-xs font-medium text-slate-600">
+                      {rule.legalBasis}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                    ₹{INR_FORMATTER.format(rule.indicativePenaltyRs)}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                  {rule.plainExplanation}
+                </p>
+                <p className="mt-2 text-[11px] font-medium text-slate-500">
+                  {t.simulator.indicativePenalty}: ₹
+                  {INR_FORMATTER.format(rule.indicativePenaltyRs)}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
