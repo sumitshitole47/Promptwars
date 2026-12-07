@@ -31,7 +31,7 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
     sourceUrl: "https://labour.maharashtra.gov.in/en/publication/new-labour-code",
     lastVerified: "2026-12-07",
     verifyNote:
-      "Verified via secondary sources (Maharashtra Labour Department publication); applies from 10+ workers even below the 20/40 factory threshold.",
+      "Confirmed via secondary sources (Maharashtra Labour Department publication); applies from 10+ workers even below the 20/40 factory threshold. Cross-check against the official OSH Code, 2020 PDF.",
   },
   {
     id: "osh-factory-licence",
@@ -126,7 +126,7 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
     sourceUrl: "https://labour.maharashtra.gov.in/en/publication/new-labour-code",
     lastVerified: "2026-12-07",
     verifyNote:
-      "Verified via secondary sources under the Industrial Relations Code, 2020 / Central IR Rules (equal representation + proportional women representation).",
+      "Confirmed via secondary sources under the Industrial Relations Code, 2020 / Central IR Rules (equal representation + proportional women representation). Cross-check against the official Industrial Relations Code, 2020 PDF.",
   },
   {
     id: "maharashtra-labour-welfare-fund",

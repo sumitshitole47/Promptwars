@@ -5,6 +5,7 @@ import type {
   ComplianceStatus,
   EvaluatedRule,
   EvaluationResult,
+  TriageResult,
   UpcomingDeadline,
 } from "@/types/compliance";
 
@@ -285,4 +286,137 @@ export function getUpcomingDeadlines(
   }
 
   return upcoming.sort((a, b) => a.daysRemaining - b.daysRemaining);
+}
+
+const KEYWORD_RULE_PATTERNS: Array<{ ruleId: string; pattern: RegExp }> = [
+  {
+    ruleId: "esic-registration",
+    pattern:
+      /\b(esic?|employee(?:s'?|s)?\s+state\s+insurance|medical\s+benefit|hazardous)\b/i,
+  },
+  {
+    ruleId: "epf-registration",
+    pattern: /\b(epfo?|pf|provident(?:\s+fund)?|50%\s+wage)\b/i,
+  },
+  {
+    ruleId: "code-on-wages",
+    pattern:
+      /\b(wages?|salar(?:y|ies)|payslip|appointment\s+letter|minimum\s+wage|bonus|gratuity|f&f|full\s+and\s+final)\b/i,
+  },
+  {
+    ruleId: "mpcb-consent-to-operate",
+    pattern:
+      /\b(mpcb|pollution|consent\s+to\s+operate|cto|effluent|emission|ecogateway)\b/i,
+  },
+  {
+    ruleId: "gst-registration",
+    pattern: /\b(gstr?(?:-?\d+[a-z]?)?|cgst|turnover|40\s*lakh)\b/i,
+  },
+  {
+    ruleId: "osh-establishment-reg",
+    pattern:
+      /\b(establishment\s+reg(?:istration)?|electronic\s+reg(?:istration)?|contract\s+(?:labour|worker)s?|lin)\b/i,
+  },
+  {
+    ruleId: "grievance-redressal-committee",
+    pattern: /\b(grievance|grc|standing\s+orders?|industrial\s+relations)\b/i,
+  },
+  {
+    ruleId: "osh-factory-licence",
+    pattern: /\b(factor(?:y|ies)|osh|safety\s+officer|layout\s+plan)\b/i,
+  },
+  {
+    ruleId: "maharashtra-profession-tax",
+    pattern: /\b(profession(?:al)?\s+tax|ptec|ptrc|mahagst)\b/i,
+  },
+  {
+    ruleId: "maharashtra-labour-welfare-fund",
+    pattern: /\b(mlwf|mlwb|labour\s+welfare|welfare\s+fund|form\s+a-?1)\b/i,
+  },
+  {
+    ruleId: "posh-internal-committee",
+    pattern: /\b(posh|sexual\s+harassment|internal\s+committee|she-box)\b/i,
+  },
+  {
+    ruleId: "udyam-msme-registration",
+    pattern: /\b(udyam|msme|treds|udyog\s+aadhaar)\b/i,
+  },
+];
+
+export function keywordTriage(
+  text: string,
+  profile?: BusinessProfile
+): TriageResult {
+  const normalized = text.trim();
+  const matchedRules: ComplianceRule[] = [];
+  const seen = new Set<string>();
+
+  if (normalized) {
+    for (const entry of KEYWORD_RULE_PATTERNS) {
+      if (entry.pattern.test(normalized) && !seen.has(entry.ruleId)) {
+        const rule = COMPLIANCE_RULES.find((r) => r.id === entry.ruleId);
+        if (rule) {
+          seen.add(entry.ruleId);
+          matchedRules.push(rule);
+        }
+      }
+    }
+  }
+
+  const affectedRuleIds = matchedRules.map((r) => r.id);
+
+  let impactLevel: TriageResult["impactLevel"] = "none";
+  let applicableCount = 0;
+
+  if (matchedRules.length > 0) {
+    if (profile) {
+      applicableCount = matchedRules.filter((rule) =>
+        isRuleApplicable(rule, profile)
+      ).length;
+      impactLevel = applicableCount > 0 ? "high" : "medium";
+    } else {
+      impactLevel = matchedRules.length >= 2 ? "high" : "medium";
+    }
+  }
+
+  if (matchedRules.length === 0) {
+    return {
+      impactLevel: "none",
+      affectedRuleIds: [],
+      summary: {
+        en: "No specific Maharashtra MSME compliance rules matched this circular text. Review manually with your CA if it introduces new obligations.",
+        hi: "इस परिपत्र से कोई विशिष्ट महाराष्ट्र एमएसएमई अनुपालन नियम मेल नहीं खाया। यदि कोई नया दायित्व हो तो अपने सीए के साथ जांचें।",
+        mr: "या परिपत्रकाशी कोणताही विशिष्ट महाराष्ट्र एमएसएमई अनुपालन नियम जुळला नाही. नवीन जबाबदारी असल्यास आपल्या सीए सोबत तपासा.",
+      },
+      source: "keyword",
+    };
+  }
+
+  const ruleNames = matchedRules.map((r) => r.name).join(", ");
+  const profileContextEn = profile
+    ? applicableCount > 0
+      ? ` (${applicableCount} currently apply to ${profile.name})`
+      : ` (currently exempt for ${profile.name}, monitor threshold)`
+    : "";
+  const profileContextHi = profile
+    ? applicableCount > 0
+      ? ` (${applicableCount} नियम अभी ${profile.name} पर लागू होते हैं)`
+      : ` (अभी ${profile.name} को छूट है, सीमा पर नजर रखें)`
+    : "";
+  const profileContextMr = profile
+    ? applicableCount > 0
+      ? ` (${applicableCount} नियम सध्या ${profile.name} साठी लागू आहेत)`
+      : ` (सध्या ${profile.name} ला सूट आहे, मर्यादेवर लक्ष ठेवा)`
+    : "";
+
+  return {
+    impactLevel,
+    affectedRuleIds,
+    summary: {
+      en: `Matched compliance areas: ${ruleNames}${profileContextEn}.`,
+      hi: `संबंधित अनुपालन नियम: ${ruleNames}${profileContextHi}।`,
+      mr: `संबंधित अनुपालन नियम: ${ruleNames}${profileContextMr}.`,
+    },
+    source: "keyword",
+  };
 }
