@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, RotateCcw, Sparkles, TrendingUp } from "lucide-react";
 import { simulateGrowthDiff } from "@/lib/complianceEngine";
-import { TRANSLATIONS } from "@/lib/i18n";
+import { getLocalizedRule, TRANSLATIONS } from "@/lib/i18n";
 import type { BusinessProfile, SupportedLanguage } from "@/types/compliance";
 
 interface GrowthSimulatorProps {
@@ -146,10 +146,12 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
               </label>
               <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-900 ring-1 ring-slate-200">
                 <span className="text-slate-500">
-                  ₹{profile.annualTurnoverLakhs}L
+                  ₹{profile.annualTurnoverLakhs} {t.simulator.lakhShort}
                 </span>
                 <ArrowRight className="h-3 w-3 text-slate-400" aria-hidden="true" />
-                <span className="text-indigo-700">₹{simTurnover}L</span>
+                <span className="text-indigo-700">
+                  ₹{simTurnover} {t.simulator.lakhShort}
+                </span>
               </span>
             </div>
             <input
@@ -163,11 +165,14 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
               className="mt-4 h-2 w-full cursor-pointer accent-indigo-600"
             />
             <div className="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
-              <span>₹0L</span>
+              <span>₹0 {t.simulator.lakhShort}</span>
               <span>
-                {t.simulator.currentLabel}: ₹{profile.annualTurnoverLakhs}L
+                {t.simulator.currentLabel}: ₹{profile.annualTurnoverLakhs}{" "}
+                {t.simulator.lakhShort}
               </span>
-              <span>₹{turnoverMax}L</span>
+              <span>
+                ₹{turnoverMax} {t.simulator.lakhShort}
+              </span>
             </div>
           </div>
 
@@ -241,33 +246,36 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
           </div>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {newlyTriggered.map((rule) => (
-              <article
-                key={rule.id}
-                className="rounded-xl border border-amber-200 bg-amber-50/40 p-4"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">
-                      {rule.name}
-                    </h4>
-                    <p className="mt-0.5 text-xs font-medium text-slate-600">
-                      {rule.legalBasis}
-                    </p>
+            {newlyTriggered.map((rule) => {
+              const localizedRule = getLocalizedRule(rule, language);
+              return (
+                <article
+                  key={rule.id}
+                  className="rounded-xl border border-amber-200 bg-amber-50/40 p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-900">
+                        {localizedRule.name}
+                      </h4>
+                      <p className="mt-0.5 text-xs font-medium text-slate-600">
+                        {rule.legalBasis}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                      ₹{INR_FORMATTER.format(rule.indicativePenaltyRs)}
+                    </span>
                   </div>
-                  <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
-                    ₹{INR_FORMATTER.format(rule.indicativePenaltyRs)}
-                  </span>
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-slate-700">
-                  {rule.plainExplanation}
-                </p>
-                <p className="mt-2 text-[11px] font-medium text-slate-500">
-                  {t.simulator.indicativePenalty}: ₹
-                  {INR_FORMATTER.format(rule.indicativePenaltyRs)}
-                </p>
-              </article>
-            ))}
+                  <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                    {localizedRule.plainExplanation}
+                  </p>
+                  <p className="mt-2 text-[11px] font-medium text-slate-500">
+                    {t.simulator.indicativePenalty}: ₹
+                    {INR_FORMATTER.format(rule.indicativePenaltyRs)}
+                  </p>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

@@ -10,7 +10,11 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-import { TRANSLATIONS } from "@/lib/i18n";
+import {
+  getLocalizedRule,
+  localizeValidationError,
+  TRANSLATIONS,
+} from "@/lib/i18n";
 import type {
   BusinessProfile,
   ComplianceRule,
@@ -104,7 +108,11 @@ export function DocumentDrafterModal({
           error?: string;
         };
         if (!response.ok) {
-          setError(data.error ?? `Request failed (${response.status}).`);
+          setError(
+            data.error
+              ? localizeValidationError(data.error, language)
+              : `${t.modal.requestFailed} (${response.status}).`
+          );
           return;
         }
 
@@ -114,12 +122,12 @@ export function DocumentDrafterModal({
         if (err instanceof Error && err.name === "AbortError") {
           return;
         }
-        setError("Network error while generating statutory draft.");
+        setError(t.modal.networkError);
       } finally {
         setLoading(false);
       }
     },
-    [profile]
+    [profile, language, t.modal.networkError, t.modal.requestFailed]
   );
 
   // Manage native <dialog> open/close lifecycle & fetch on rule open
@@ -222,7 +230,9 @@ export function DocumentDrafterModal({
       }}
       className="m-auto w-[min(94vw,56rem)] max-w-4xl rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
     >
-      {rule && (
+      {rule && (() => {
+        const localizedRule = getLocalizedRule(rule, language);
+        return (
         <div className="flex max-h-[88vh] flex-col print:max-h-none">
           {/* Modal Header (hidden on print) */}
           <div className="no-print flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
@@ -232,12 +242,13 @@ export function DocumentDrafterModal({
                   id="drafter-modal-title"
                   className="text-base font-bold text-slate-900 sm:text-lg"
                 >
-                  {rule.name}
+                  {localizedRule.name}
                 </h1>
                 {result && (
                   <>
-                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 uppercase">
-                      {t.modal.languageBadgePrefix} {result.language}
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+                      {t.modal.languageBadgePrefix}{" "}
+                      {t.modal.languageNames[result.language]}
                     </span>
                     <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                       {t.modal.sources[result.source]}
@@ -246,7 +257,7 @@ export function DocumentDrafterModal({
                 )}
               </div>
               <p className="mt-0.5 text-xs text-slate-600">
-                {rule.documentType}
+                {localizedRule.documentType}
               </p>
             </div>
 
@@ -441,7 +452,8 @@ export function DocumentDrafterModal({
             </button>
           </div>
         </div>
-      )}
+        );
+      })()}
     </dialog>
   );
 }

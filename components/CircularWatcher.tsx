@@ -10,7 +10,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { isRuleApplicable } from "@/lib/complianceEngine";
-import { LANGUAGE_OPTIONS, TRANSLATIONS } from "@/lib/i18n";
+import {
+  getLocalizedRule,
+  getLocalizedSampleCircular,
+  LANGUAGE_OPTIONS,
+  localizeValidationError,
+  TRANSLATIONS,
+} from "@/lib/i18n";
 import { COMPLIANCE_RULES, SAMPLE_CIRCULARS } from "@/lib/rulesData";
 import { validateCircularText } from "@/lib/validators";
 import type {
@@ -59,7 +65,11 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
 
       const data = (await response.json()) as TriageResult & { error?: string };
       if (!response.ok) {
-        setApiError(data.error ?? `Request failed (${response.status}).`);
+        setApiError(
+          data.error
+            ? localizeValidationError(data.error, language)
+            : `${t.circulars.requestFailed} (${response.status}).`
+        );
         return;
       }
 
@@ -80,13 +90,13 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
   function handleAnalyzeCustom() {
     const validation = validateCircularText(customText);
     if (!validation.ok) {
-      setClientError(validation.error);
+      setClientError(localizeValidationError(validation.error, language));
       return;
     }
     void runTriage(
       { circularText: validation.value },
       "custom",
-      t.circulars.customTitle
+      t.circulars.customResultTitle
     );
   }
 
@@ -119,6 +129,10 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
           {SAMPLE_CIRCULARS.map((circular) => {
             const loadingThis = loadingTarget === circular.id;
+            const localizedCircular = getLocalizedSampleCircular(
+              circular,
+              language
+            );
             return (
               <article
                 key={circular.id}
@@ -134,10 +148,10 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
                     </span>
                   </div>
                   <h3 className="mt-2 text-sm font-bold text-slate-900">
-                    {circular.title}
+                    {localizedCircular.title}
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
-                    {circular.body}
+                    {localizedCircular.body}
                   </p>
                 </div>
 
@@ -146,7 +160,7 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
                     type="button"
                     disabled={isLoading}
                     onClick={() =>
-                      handleAnalyzeSample(circular.id, circular.title)
+                      handleAnalyzeSample(circular.id, localizedCircular.title)
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
                   >
@@ -312,6 +326,7 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
                 {result.affectedRuleIds.map((ruleId) => {
                   const rule = COMPLIANCE_RULES.find((r) => r.id === ruleId);
                   if (!rule) return null;
+                  const localizedRule = getLocalizedRule(rule, language);
                   const applicable = isRuleApplicable(rule, profile);
                   return (
                     <li
@@ -324,7 +339,7 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
                     >
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold text-slate-900">
-                          {rule.name}
+                          {localizedRule.name}
                         </p>
                         <p className="truncate text-[11px] text-slate-600">
                           {rule.legalBasis}

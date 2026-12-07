@@ -11,7 +11,11 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import { TRANSLATIONS } from "@/lib/i18n";
+import {
+  getLocalizedPreset,
+  localizeValidationError,
+  TRANSLATIONS,
+} from "@/lib/i18n";
 import { WORKSHOP_PRESETS } from "@/lib/rulesData";
 import { validateProfile } from "@/lib/validators";
 import type {
@@ -177,6 +181,7 @@ export function ProfilePanel({
       <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
         {WORKSHOP_PRESETS.map((preset) => {
           const isActive = profilesMatch(profile, preset.profile);
+          const localizedPreset = getLocalizedPreset(preset, language);
           return (
             <button
               key={preset.id}
@@ -201,7 +206,7 @@ export function ProfilePanel({
                   )}
                 </div>
                 <p className="mt-1 text-xs text-slate-600">
-                  {preset.description}
+                  {localizedPreset.description}
                 </p>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-700">
@@ -232,8 +237,8 @@ export function ProfilePanel({
           <span>{profile.location}</span>
           <span>
             {profile.workers} {t.profile.workersUnit} ({profile.contractWorkers}{" "}
-            {t.profile.fields.contractWorkers.toLowerCase()}, {profile.femaleWorkers}{" "}
-            {t.profile.fields.femaleWorkers.toLowerCase()})
+            {t.profile.fields.contractWorkers}, {profile.femaleWorkers}{" "}
+            {t.profile.fields.femaleWorkers})
           </span>
           <span>
             ₹{profile.annualTurnoverLakhs} {t.profile.turnoverUnit}
@@ -249,8 +254,9 @@ export function ProfilePanel({
               ? t.profile.summaryHazardousYes
               : t.profile.summaryHazardousNo}
           </span>
-          <span className="rounded-md bg-white px-2 py-0.5 font-semibold uppercase text-slate-800 ring-1 ring-slate-200">
-            MPCB: {profile.pollutionCategory}
+          <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-slate-800 ring-1 ring-slate-200">
+            {t.profile.mpcbShort}:{" "}
+            {t.profile.pollutionShort[profile.pollutionCategory]}
           </span>
         </div>
       )}
@@ -272,7 +278,7 @@ export function ProfilePanel({
               </div>
               <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
                 {validationErrors.map((err) => (
-                  <li key={err}>{err}</li>
+                  <li key={err}>{localizeValidationError(err, language)}</li>
                 ))}
               </ul>
             </div>
@@ -320,22 +326,21 @@ export function ProfilePanel({
               >
                 {t.profile.fields.sector}
               </label>
-              <input
+              <select
                 id="profile-sector"
-                type="text"
-                list="profile-sector-list"
                 value={draft.sector}
-                maxLength={80}
                 onChange={(e) => handleFieldChange({ sector: e.target.value })}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
-              />
-              <datalist id="profile-sector-list">
+              >
                 {t.profile.sectorSuggestions.map((s) => (
                   <option key={s.value} value={s.value}>
                     {s.label}
                   </option>
                 ))}
-              </datalist>
+                {!t.profile.sectorSuggestions.some(
+                  (s) => s.value === draft.sector
+                ) && <option value={draft.sector}>{draft.sector}</option>}
+              </select>
             </div>
 
             <div>
@@ -460,7 +465,10 @@ export function ProfilePanel({
                   htmlFor="profile-uses-power"
                   className="text-xs font-medium text-slate-800"
                 >
-                  {t.profile.fields.usesPower}
+                  {t.profile.fields.usesPower}{" "}
+                  <span className="font-semibold text-slate-600">
+                    ({draft.usesPower ? t.profile.yes : t.profile.no})
+                  </span>
                 </label>
               </div>
 
@@ -478,7 +486,10 @@ export function ProfilePanel({
                   htmlFor="profile-is-hazardous"
                   className="text-xs font-medium text-slate-800"
                 >
-                  {t.profile.fields.isHazardous}
+                  {t.profile.fields.isHazardous}{" "}
+                  <span className="font-semibold text-slate-600">
+                    ({draft.isHazardous ? t.profile.yes : t.profile.no})
+                  </span>
                 </label>
               </div>
             </div>

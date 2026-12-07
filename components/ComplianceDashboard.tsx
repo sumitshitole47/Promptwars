@@ -11,9 +11,15 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { getUpcomingDeadlines } from "@/lib/complianceEngine";
-import { TRANSLATIONS } from "@/lib/i18n";
+import {
+  formatDueDate,
+  getLocalizedDistanceNote,
+  getLocalizedRule,
+  TRANSLATIONS,
+} from "@/lib/i18n";
 import { COMPLIANCE_RULES } from "@/lib/rulesData";
 import type {
+  BusinessProfile,
   ComplianceRule,
   ComplianceStatus,
   EvaluationResult,
@@ -22,6 +28,7 @@ import type {
 } from "@/types/compliance";
 
 interface ComplianceDashboardProps {
+  profile: BusinessProfile;
   evaluation: EvaluationResult;
   statusMap: Record<string, ComplianceStatus>;
   language: SupportedLanguage;
@@ -45,6 +52,7 @@ const CATEGORY_COLORS: Record<RuleCategory, string> = {
 };
 
 export function ComplianceDashboard({
+  profile,
   evaluation,
   statusMap,
   language,
@@ -186,7 +194,7 @@ export function ComplianceDashboard({
           </div>
           <p className="mt-2 text-xs text-slate-500">
             {evaluation.applicable.length + evaluation.exempt.length}{" "}
-            Maharashtra MSME statutory rules tracked
+            {t.dashboard.totalRulesTracked}
           </p>
         </div>
       </div>
@@ -221,6 +229,7 @@ export function ComplianceDashboard({
           <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {upcomingDeadlines.map((item) => {
               const urgent = item.daysRemaining <= 7;
+              const localizedRule = getLocalizedRule(item.rule, language);
               return (
                 <div
                   key={item.rule.id}
@@ -231,11 +240,12 @@ export function ComplianceDashboard({
                   }`}
                 >
                   <p className="line-clamp-1 text-xs font-bold text-slate-900">
-                    {item.rule.name}
+                    {localizedRule.name}
                   </p>
                   <div className="mt-1.5 flex items-center justify-between text-xs">
                     <span className="font-mono text-slate-700">
-                      {t.dashboard.dueOn} {item.nextDueDate}
+                      {t.dashboard.dueOn}{" "}
+                      {formatDueDate(item.nextDueDate, language)}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 font-semibold ${
@@ -260,7 +270,7 @@ export function ComplianceDashboard({
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div
           role="group"
-          aria-label="Filter rules by applicability"
+          aria-label={t.dashboard.filterApplicabilityAria}
           className="inline-flex flex-wrap gap-1.5"
         >
           {(
@@ -300,7 +310,7 @@ export function ComplianceDashboard({
 
         <div
           role="group"
-          aria-label="Filter rules by category"
+          aria-label={t.dashboard.filterCategoryAria}
           className="flex flex-wrap gap-1.5"
         >
           <button
@@ -344,7 +354,13 @@ export function ComplianceDashboard({
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {combinedRules.map((item) => {
-            const { rule, applies, distanceNote } = item;
+            const { rule, applies } = item;
+            const localizedRule = getLocalizedRule(rule, language);
+            const localizedDistanceNote = getLocalizedDistanceNote(
+              item,
+              profile,
+              language
+            );
             const currentStatus: ComplianceStatus =
               statusMap[rule.id] ?? item.status;
 
@@ -385,7 +401,7 @@ export function ComplianceDashboard({
                   </div>
 
                   <h4 className="mt-3 text-base font-bold text-slate-900">
-                    {rule.name}
+                    {localizedRule.name}
                   </h4>
                   <p className="mt-0.5 text-xs font-medium text-slate-600">
                     {rule.legalBasis}
@@ -401,17 +417,17 @@ export function ComplianceDashboard({
                   )}
 
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
-                    {rule.plainExplanation}
+                    {localizedRule.plainExplanation}
                   </p>
 
                   {rule.verificationStatus === "needs-check" && (
                     <p className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-950">
-                      {rule.verifyNote}
+                      {localizedRule.verifyNote}
                     </p>
                   )}
 
                   <p className="mt-2.5 text-xs font-medium text-slate-600">
-                    {distanceNote}
+                    {localizedDistanceNote}
                   </p>
                 </div>
 
@@ -434,7 +450,7 @@ export function ComplianceDashboard({
                     <div className="flex flex-wrap items-center gap-2">
                       <div
                         role="group"
-                        aria-label={`${t.dashboard.statusLabel}: ${rule.name}`}
+                        aria-label={`${t.dashboard.statusLabel}: ${localizedRule.name}`}
                         className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
                       >
                         {STATUS_OPTIONS.map((st) => {

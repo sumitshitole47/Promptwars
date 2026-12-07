@@ -190,7 +190,7 @@ export function NiyamSetuApp() {
           {/* Workspace Tabs */}
           <div
             role="tablist"
-            aria-label="Compliance workspace sections"
+            aria-label={t.tabs.tablistAria}
             className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs"
           >
             {tabs.map((tab) => {
@@ -226,6 +226,7 @@ export function NiyamSetuApp() {
               aria-labelledby="tab-dashboard"
             >
               <ComplianceDashboard
+                profile={profile}
                 evaluation={evaluation}
                 statusMap={statusMap}
                 language={language}
