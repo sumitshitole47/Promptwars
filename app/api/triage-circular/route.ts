@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { Type, type Schema } from "@google/genai";
 import {
   classifyAiError,
   extractJson,
@@ -15,31 +14,6 @@ import { validateCircularText, validateProfile } from "@/lib/validators";
 import type { BusinessProfile } from "@/types/compliance";
 
 export const maxDuration = 30;
-
-const TRIAGE_RESPONSE_SCHEMA: Schema = {
-  type: Type.OBJECT,
-  properties: {
-    impactLevel: {
-      type: Type.STRING,
-      format: "enum",
-      enum: ["high", "medium", "none"],
-    },
-    affectedRuleIds: {
-      type: Type.ARRAY,
-      items: { type: Type.STRING },
-    },
-    summary: {
-      type: Type.OBJECT,
-      properties: {
-        en: { type: Type.STRING },
-        hi: { type: Type.STRING },
-        mr: { type: Type.STRING },
-      },
-      required: ["en", "hi", "mr"],
-    },
-  },
-  required: ["impactLevel", "affectedRuleIds", "summary"],
-};
 
 export async function POST(request: Request) {
   const parsedBody = await parseJsonBodyWithLimit(request);
@@ -137,8 +111,6 @@ export async function POST(request: Request) {
       config: {
         systemInstruction,
         responseMimeType: "application/json",
-        responseSchema: TRIAGE_RESPONSE_SCHEMA,
-        temperature: 0.2,
         abortSignal: AbortSignal.timeout(20000),
       },
     });
@@ -155,7 +127,8 @@ export async function POST(request: Request) {
   } catch (err) {
     // Classify safely without logging secrets or returning raw error details.
     const reason = classifyAiError(err);
-    console.warn("[triage-circular] fallback:", reason);
+    const status = (err as { status?: number })?.status ?? "none";
+    console.warn("[triage-circular] fallback:", reason, "status:", status);
   }
 
   return NextResponse.json(keywordTriage(sanitizedCircularText, validProfile), {

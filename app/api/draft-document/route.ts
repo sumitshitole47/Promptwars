@@ -66,6 +66,7 @@ export async function POST(request: Request) {
 
   const client = getAiClient();
   if (!client) {
+    console.warn("[draft-document] fallback:", "missing-key");
     return NextResponse.json(buildFallbackDraft(rule, validProfile, language), {
       status: 200,
     });
@@ -107,7 +108,6 @@ export async function POST(request: Request) {
       config: {
         systemInstruction,
         responseMimeType: "application/json",
-        temperature: 0.2,
         abortSignal: AbortSignal.timeout(20000),
       },
     });
@@ -124,8 +124,14 @@ export async function POST(request: Request) {
       };
       return NextResponse.json(result, { status: 200 });
     }
+    console.warn(
+      "[draft-document] fallback:",
+      parsed === null ? "invalid-json" : "invalid-schema"
+    );
   } catch (err) {
-    void classifyAiError(err);
+    const reason = classifyAiError(err);
+    const status = (err as { status?: number })?.status ?? "none";
+    console.warn("[draft-document] fallback:", reason, "status:", status);
   }
 
   return NextResponse.json(buildFallbackDraft(rule, validProfile, language), {
