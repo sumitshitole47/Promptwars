@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCopyFeedback } from "@/hooks/useCopyFeedback";
 import {
   Check,
   Clock,
@@ -44,31 +44,7 @@ export function ReadinessActionPlan({
   cliffs,
 }: ReadinessActionPlanProps) {
   const t = TRANSLATIONS[language];
-  const [actionPlanCopied, setActionPlanCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  async function handleCopyActionPlan() {
-    try {
-      await navigator.clipboard.writeText(actionPlan.plainText);
-      setActionPlanCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setActionPlanCopied(false);
-      }, 2000);
-    } catch {
-      // Ignore clipboard permission errors
-    }
-  }
+  const { copied: actionPlanCopied, copy: copyActionPlan } = useCopyFeedback();
 
   function handleDownloadActionPlan() {
     const cleanName = profile.name
@@ -146,7 +122,7 @@ export function ReadinessActionPlan({
         <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
           <button
             type="button"
-            onClick={() => void handleCopyActionPlan()}
+            onClick={() => void copyActionPlan(actionPlan.plainText)}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs leading-snug font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-100 sm:min-h-9 sm:rounded-lg sm:px-3.5 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
           >
             {actionPlanCopied ? (

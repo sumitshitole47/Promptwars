@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CircularTriageCallbackPayload } from "@/components/CircularWatcher";
 import {
   evaluateCompliance,
   getIstReferenceDate,
@@ -16,6 +15,7 @@ import { validateProfile } from "@/lib/validators";
 import type {
   BusinessProfile,
   CircularAlertInput,
+  CircularTriageCallbackPayload,
   ComplianceStatus,
   EvaluatedRule,
   EvaluationResult,
@@ -84,7 +84,6 @@ function sanitizeStatusMap(raw: unknown): Record<string, ComplianceStatus> {
   const clean: Record<string, ComplianceStatus> = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (
-      typeof key === "string" &&
       typeof value === "string" &&
       VALID_STATUSES.has(value as ComplianceStatus)
     ) {

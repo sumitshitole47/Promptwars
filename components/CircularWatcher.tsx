@@ -3,50 +3,38 @@
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
-  AlertTriangle,
-  BellRing,
   CheckCircle2,
-  Compass,
-  ListChecks,
   Loader2,
   Send,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  Users,
 } from "lucide-react";
-import { evaluateCompliance } from "@/lib/complianceEngine";
+import { CircularImpactBrief } from "@/components/circular/CircularImpactBrief";
+import { SampleCircularGrid } from "@/components/circular/SampleCircularGrid";
+import { ClientApiError, isTriageResponse, postJson } from "@/lib/clientApi";
 import {
   getLocalizedRule,
-  getLocalizedSampleCircular,
   LANGUAGE_OPTIONS,
   localizeValidationError,
   TRANSLATIONS,
 } from "@/lib/i18n";
-import {
-  buildCircularImpactBrief,
-  type ProfileDriver,
-} from "@/lib/insightHelpers";
-import { SAMPLE_CIRCULARS } from "@/lib/rulesData";
+import { buildCircularImpactBrief } from "@/lib/insightHelpers";
 import { validateCircularText } from "@/lib/validators";
 import type {
   BusinessProfile,
+  CircularTriageCallbackPayload,
+  EvaluatedRule,
   SupportedLanguage,
   TriageResult,
 } from "@/types/compliance";
 
-/** Payload emitted to parent workspace state after triaging a circular. */
-export interface CircularTriageCallbackPayload {
-  id: string;
-  title: string;
-  result: TriageResult;
-  isSample: boolean;
-}
+export type { CircularTriageCallbackPayload } from "@/types/compliance";
 
 /** Props accepted by `CircularWatcher`. */
 export interface CircularWatcherProps {
   profile: BusinessProfile;
   language: SupportedLanguage;
+  evaluatedRules: EvaluatedRule[];
   onTriageComplete?: (payload: CircularTriageCallbackPayload) => void;
 }
 
@@ -72,6 +60,7 @@ function hashCircularText(text: string): string {
 export function CircularWatcher({
   profile,
   language,
+  evaluatedRules,
   onTriageComplete,
 }: CircularWatcherProps) {
   const t = TRANSLATIONS[language];
@@ -88,11 +77,6 @@ export function CircularWatcher({
   const activeSummaryLang = summaryLangOverride ?? language;
   const isLoading = loadingTarget !== null;
 
-  const evaluatedRules = useMemo(() => {
-    const ev = evaluateCompliance(profile);
-    return [...ev.applicable, ...ev.exempt];
-  }, [profile]);
-
   const evaluatedById = useMemo(
     () => new Map(evaluatedRules.map((item) => [item.rule.id, item])),
     [evaluatedRules]
@@ -102,20 +86,6 @@ export function CircularWatcher({
     if (!result) return null;
     return buildCircularImpactBrief(result, profile, evaluatedRules);
   }, [result, profile, evaluatedRules]);
-
-  function formatDriverValue(driver: ProfileDriver): string {
-    if (typeof driver.value === "boolean") {
-      return driver.value ? t.profile.yes : t.profile.no;
-    }
-    if (driver.key === "turnoverLakhs") {
-      return `₹${driver.value}${t.simulator.lakhShort}`;
-    }
-    if (driver.key === "pollutionCategory") {
-      const cat = String(driver.value) as keyof typeof t.profile.pollutionShort;
-      return t.profile.pollutionShort[cat] ?? String(driver.value);
-    }
-    return String(driver.value);
-  }
 
   async function runTriage(
     payload: { circularId?: string; circularText?: string },
@@ -127,21 +97,11 @@ export function CircularWatcher({
     setLoadingTarget(targetKey);
 
     try {
-      const response = await fetch("/api/triage-circular", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, profile }),
-      });
-
-      const data = (await response.json()) as TriageResult & { error?: string };
-      if (!response.ok) {
-        setApiError(
-          data.error
-            ? localizeValidationError(data.error, language)
-            : `${t.circulars.requestFailed} (${response.status}).`
-        );
-        return;
-      }
+      const data = await postJson(
+        "/api/triage-circular",
+        { ...payload, profile },
+        isTriageResponse
+      );
 
       setResult(data);
       setResultTitle(title);
@@ -168,8 +128,16 @@ export function CircularWatcher({
           });
         }
       }
-    } catch {
-      setApiError(t.circulars.networkError);
+    } catch (err) {
+      if (err instanceof ClientApiError) {
+        setApiError(
+          err.serverMessage
+            ? localizeValidationError(err.serverMessage, language)
+            : `${t.circulars.requestFailed} (${err.status}).`
+        );
+      } else {
+        setApiError(t.circulars.networkError);
+      }
     } finally {
       setLoadingTarget(null);
     }
@@ -223,88 +191,12 @@ export function CircularWatcher({
       </h2>
 
       {/* 5 Preloaded Sample Circulars */}
-      <section
-        aria-labelledby="sample-circulars-heading"
-        className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6"
-      >
-        <div className="flex items-center gap-2">
-          <BellRing
-            className="h-5 w-5 shrink-0 text-indigo-600"
-            aria-hidden="true"
-          />
-          <h3
-            id="sample-circulars-heading"
-            className="text-lg leading-snug font-bold text-slate-900"
-          >
-            {t.circulars.samplesTitle}
-          </h3>
-        </div>
-        <p className="mt-1 text-sm leading-relaxed text-slate-600">
-          {t.circulars.samplesSubtitle}
-        </p>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {SAMPLE_CIRCULARS.map((circular) => {
-            const loadingThis = loadingTarget === circular.id;
-            const localizedCircular = getLocalizedSampleCircular(
-              circular,
-              language
-            );
-            return (
-              <article
-                key={circular.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 transition hover:border-slate-300 hover:bg-white hover:shadow-xs"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] leading-snug font-semibold text-amber-900">
-                      {t.circulars.sampleBadge}
-                    </span>
-                    <span className="font-mono text-xs font-medium text-slate-600 tabular-nums">
-                      {circular.date}
-                    </span>
-                  </div>
-                  <h4 className="mt-2.5 text-sm leading-snug font-bold text-slate-900">
-                    {localizedCircular.title}
-                  </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
-                    {localizedCircular.body}
-                  </p>
-                </div>
-
-                <div className="mt-3.5 pt-1">
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() =>
-                      handleAnalyzeSample(circular.id, localizedCircular.title)
-                    }
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs leading-snug font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
-                  >
-                    {loadingThis ? (
-                      <>
-                        <Loader2
-                          className="h-3.5 w-3.5 shrink-0 animate-spin"
-                          aria-hidden="true"
-                        />
-                        <span>{t.circulars.analyzing}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles
-                          className="h-3.5 w-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{t.circulars.analyzeImpact}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+      <SampleCircularGrid
+        language={language}
+        loadingTarget={loadingTarget}
+        isLoading={isLoading}
+        onAnalyzeSample={handleAnalyzeSample}
+      />
 
       {/* Custom Notification Textarea */}
       <section
@@ -546,132 +438,10 @@ export function CircularWatcher({
 
                 {/* 5-Point Shop-Floor Glass-Box Impact Brief */}
                 {impactBrief && (
-                  <div className="mt-5 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 via-white to-slate-50/70 p-4 sm:p-5">
-                    {/* 1. Workshop Fit Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
-                          <ShieldCheck
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          />
-                        </span>
-                        <h4 className="text-xs leading-snug font-bold tracking-wide text-indigo-950 uppercase">
-                          {t.circulars.briefTitle}
-                        </h4>
-                      </div>
-                      <span
-                        className={`rounded-full border px-3 py-0.5 text-xs leading-snug font-bold ${
-                          impactBrief.applicabilityStatus === "direct-match"
-                            ? "border-emerald-200 bg-emerald-100 text-emerald-900"
-                            : impactBrief.applicabilityStatus ===
-                                "threshold-watch"
-                              ? "border-amber-200 bg-amber-100 text-amber-900"
-                              : "border-slate-300 bg-slate-200/80 text-slate-800"
-                        }`}
-                      >
-                        {t.circulars.briefFitLabel}:{" "}
-                        {
-                          t.circulars.briefFitStatuses[
-                            impactBrief.applicabilityStatus
-                          ]
-                        }
-                      </span>
-                    </div>
-
-                    <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
-                      {/* 2. Profile Drivers */}
-                      <div className="rounded-xl border border-indigo-100 bg-white p-3.5 shadow-2xs">
-                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-600 uppercase">
-                          <Users
-                            className="h-3.5 w-3.5 shrink-0 text-indigo-600"
-                            aria-hidden="true"
-                          />
-                          <span>{t.circulars.briefDriversLabel}</span>
-                        </p>
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {impactBrief.profileDrivers.map((driver) => (
-                            <span
-                              key={driver.key}
-                              className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs leading-snug font-medium text-slate-800 tabular-nums"
-                            >
-                              <span className="text-slate-600">
-                                {t.circulars.briefDriverLabels[driver.key]}:
-                              </span>{" "}
-                              <span className="font-semibold text-slate-900">
-                                {formatDriverValue(driver)}
-                              </span>
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* 3. Rule Breakdown */}
-                      <div className="rounded-xl border border-indigo-100 bg-white p-3.5 shadow-2xs">
-                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-600 uppercase">
-                          <ListChecks
-                            className="h-3.5 w-3.5 shrink-0 text-indigo-600"
-                            aria-hidden="true"
-                          />
-                          <span>{t.circulars.briefBreakdownLabel}</span>
-                        </p>
-                        <p className="mt-2.5 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-800 tabular-nums">
-                          <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-800">
-                            {impactBrief.matchedApplicableCount}{" "}
-                            {t.circulars.briefApplicableUnit}
-                          </span>
-                          <span className="text-slate-500">/</span>
-                          <span className="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs text-slate-700">
-                            {impactBrief.matchedExemptCount}{" "}
-                            {t.circulars.briefExemptUnit}
-                          </span>
-                        </p>
-                      </div>
-
-                      {/* 4. First Concrete Step (Highlighted Callout) */}
-                      <div className="rounded-xl border border-indigo-200 border-l-4 border-l-indigo-600 bg-indigo-50/70 p-3.5 shadow-2xs md:col-span-2">
-                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-indigo-900 uppercase">
-                          <Compass
-                            className="h-3.5 w-3.5 shrink-0 text-indigo-700"
-                            aria-hidden="true"
-                          />
-                          <span>{t.circulars.briefFirstStepLabel}</span>
-                        </p>
-                        <p className="mt-1.5 text-xs leading-relaxed font-medium text-slate-800">
-                          {t.circulars.briefFirstSteps[impactBrief.firstStepKey]}
-                        </p>
-                      </div>
-
-                      {/* 5. Verification & CA Note */}
-                      <div
-                        className={`rounded-xl border p-3.5 shadow-2xs md:col-span-2 ${
-                          impactBrief.caReviewNeeded
-                            ? "border-amber-200 bg-amber-50/75"
-                            : "border-emerald-200 bg-emerald-50/60"
-                        }`}
-                      >
-                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-700 uppercase">
-                          {impactBrief.caReviewNeeded ? (
-                            <AlertTriangle
-                              className="h-3.5 w-3.5 shrink-0 text-amber-800"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <CheckCircle2
-                              className="h-3.5 w-3.5 shrink-0 text-emerald-700"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span>{t.circulars.briefCaLabel}</span>
-                        </p>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
-                          {impactBrief.caReviewNeeded
-                            ? t.circulars.briefCaRecommended
-                            : t.circulars.briefCaOptional}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <CircularImpactBrief
+                    impactBrief={impactBrief}
+                    language={language}
+                  />
                 )}
               </section>
             );

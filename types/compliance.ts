@@ -110,6 +110,14 @@ export interface TriageResult {
   source: "ai" | "keyword" | "precomputed";
 }
 
+/** Payload emitted to parent workspace state after triaging a circular. */
+export interface CircularTriageCallbackPayload {
+  id: string;
+  title: string;
+  result: TriageResult;
+  isSample: boolean;
+}
+
 /** Preloaded illustrative government circular paired with its precomputed multilingual triage result. */
 export interface CircularNotification {
   id: string;

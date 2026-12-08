@@ -196,6 +196,7 @@ export function NiyamSetuApp() {
               <CircularWatcher
                 profile={profile}
                 language={language}
+                evaluatedRules={evaluatedRules}
                 onTriageComplete={handleTriageComplete}
               />
             </div>
