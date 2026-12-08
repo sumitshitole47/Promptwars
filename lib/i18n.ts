@@ -82,6 +82,7 @@ export interface TranslationBundle {
     categories: Record<RuleCategory, string>;
     replacesPrefix: string;
     verifiedPrefix: string;
+    verifiedSecondaryPrefix: string;
     needsVerification: string;
     officialSource: string;
     statusLabel: string;
@@ -310,6 +311,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       },
       replacesPrefix: "Replaces:",
       verifiedPrefix: "Verified",
+      verifiedSecondaryPrefix: "Verified (secondary source)",
       needsVerification: "Needs Verification",
       officialSource: "Official Source",
       statusLabel: "Compliance status",
@@ -577,6 +579,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       },
       replacesPrefix: "बदला गया कानून:",
       verifiedPrefix: "सत्यापित",
+      verifiedSecondaryPrefix: "सत्यापित (द्वितीयक स्रोत)",
       needsVerification: "सत्यापन आवश्यक",
       officialSource: "आधिकारिक स्रोत",
       statusLabel: "अनुपालन स्थिति",
@@ -842,6 +845,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       },
       replacesPrefix: "बदललेला कायदा:",
       verifiedPrefix: "पडताळलेले",
+      verifiedSecondaryPrefix: "पडताळलेले (दुय्यम स्रोत)",
       needsVerification: "पडताळणी आवश्यक",
       officialSource: "अधिकृत स्रोत",
       statusLabel: "अनुपालन स्थिती",

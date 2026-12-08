@@ -28,7 +28,8 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
     indicativePenaltyRs: 50000,
     deadline: null,
     verificationStatus: "verified",
-    sourceUrl: "https://labour.maharashtra.gov.in/en/publication/new-labour-code",
+    sourceUrl:
+      "https://labour.maharashtra.gov.in/sites/default/files/2026-04/the-occupational-safety-health-and-working-conditions-code-2020.pdf",
     lastVerified: "2026-12-07",
     verifyNote:
       "Confirmed via secondary sources (Maharashtra Labour Department publication); applies from 10+ workers even below the 20/40 factory threshold. Cross-check against the official OSH Code, 2020 PDF.",
@@ -47,7 +48,8 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
     indicativePenaltyRs: 100000,
     deadline: { dueDay: 31, dueMonths: [12] },
     verificationStatus: "verified",
-    sourceUrl: "https://labour.maharashtra.gov.in/en/publication/new-labour-code",
+    sourceUrl:
+      "https://labour.maharashtra.gov.in/sites/default/files/2026-04/the-occupational-safety-health-and-working-conditions-code-2020.pdf",
     lastVerified: "2026-12-07",
     verifyNote:
       "Verified OSH Code 20/40 thresholds (with/without power; replaces Factories Act 10/20 limits). Maharashtra state OSH rules are still DRAFT.",
@@ -123,7 +125,8 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
     indicativePenaltyRs: 30000,
     deadline: null,
     verificationStatus: "verified",
-    sourceUrl: "https://labour.maharashtra.gov.in/en/publication/new-labour-code",
+    sourceUrl:
+      "https://labour.maharashtra.gov.in/sites/default/files/2026-04/the-industrial-relations-code-2020-no-35-of-2020.pdf",
     lastVerified: "2026-12-07",
     verifyNote:
       "Confirmed via secondary sources under the Industrial Relations Code, 2020 / Central IR Rules (equal representation + proportional women representation). Cross-check against the official Industrial Relations Code, 2020 PDF.",
@@ -202,7 +205,7 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
     indicativePenaltyRs: 50000,
     deadline: null,
     verificationStatus: "needs-check",
-    sourceUrl: "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2192463",
+    sourceUrl: "https://shebox.wcd.gov.in/",
     lastVerified: null,
     verifyNote:
       "Needs check: confirm SHe-Box portal registration details, external member eligibility, and District Officer annual filing timeline.",

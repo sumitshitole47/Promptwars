@@ -659,7 +659,10 @@ export function ComplianceDashboard({
                       rule.lastVerified ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          {t.dashboard.verifiedPrefix} ({rule.lastVerified})
+                          {rule.verifyNote.toLowerCase().includes("secondary")
+                            ? t.dashboard.verifiedSecondaryPrefix
+                            : t.dashboard.verifiedPrefix}{" "}
+                          ({rule.lastVerified})
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">

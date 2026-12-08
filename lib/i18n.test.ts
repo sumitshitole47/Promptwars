@@ -118,6 +118,8 @@ describe("i18n completeness and pure display helpers", () => {
       expect(simulator.radarAllCrossedBody.trim().length).toBeGreaterThan(0);
       expect(simulator.radarTriggersLabel.trim().length).toBeGreaterThan(0);
 
+      expect(dashboard.verifiedPrefix.trim().length).toBeGreaterThan(0);
+      expect(dashboard.verifiedSecondaryPrefix.trim().length).toBeGreaterThan(0);
       expect(dashboard.actionPlanButton.trim().length).toBeGreaterThan(0);
       expect(dashboard.actionPlanTitle.trim().length).toBeGreaterThan(0);
       expect(dashboard.actionPlanSubtitle.trim().length).toBeGreaterThan(0);
