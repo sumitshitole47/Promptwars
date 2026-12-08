@@ -2,21 +2,32 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BellRing, LayoutDashboard, TrendingUp } from "lucide-react";
-import { CircularWatcher } from "@/components/CircularWatcher";
+import {
+  CircularWatcher,
+  type CircularTriageCallbackPayload,
+} from "@/components/CircularWatcher";
 import { ComplianceDashboard } from "@/components/ComplianceDashboard";
 import { DocumentDrafterModal } from "@/components/DocumentDrafterModal";
 import { GrowthSimulator } from "@/components/GrowthSimulator";
 import { Header } from "@/components/Header";
+import { NotificationCenter } from "@/components/NotificationCenter";
 import { ProfilePanel } from "@/components/ProfilePanel";
 import { evaluateCompliance } from "@/lib/complianceEngine";
-import { TRANSLATIONS } from "@/lib/i18n";
-import { WORKSHOP_PRESETS } from "@/lib/rulesData";
-import { validateProfile } from "@/lib/validators";
+import { getLocalizedSampleCircular, TRANSLATIONS } from "@/lib/i18n";
+import {
+  computeOwnerAlerts,
+  DEFAULT_NOTIFICATION_PREFS,
+} from "@/lib/notificationHelpers";
+import { SAMPLE_CIRCULARS, WORKSHOP_PRESETS } from "@/lib/rulesData";
+import { sanitizeText, validateProfile } from "@/lib/validators";
 import type {
   BusinessProfile,
+  CircularAlertInput,
   ComplianceRule,
   ComplianceStatus,
+  NotificationPreferences,
   SupportedLanguage,
+  TriageResult,
   WorkshopPreset,
 } from "@/types/compliance";
 
@@ -28,13 +39,27 @@ interface PersistedState {
   language: SupportedLanguage;
 }
 
+interface SessionCircularTriage {
+  id: string;
+  title: string;
+  isSample: boolean;
+  result: TriageResult;
+}
+
 const STORAGE_KEY = "niyamsetu_state_v1";
+const NOTIFICATIONS_STORAGE_KEY = "niyamsetu_notifications_v1";
 const DEFAULT_PROFILE: BusinessProfile = WORKSHOP_PRESETS[0].profile;
 const VALID_LANGUAGES = new Set<SupportedLanguage>(["en", "hi", "mr"]);
 const VALID_STATUSES = new Set<ComplianceStatus>([
   "compliant",
   "pending",
   "overdue",
+]);
+const VALID_LEAD_DAYS = new Set<7 | 15 | 30>([7, 15, 30]);
+const VALID_CHANNELS = new Set<NotificationPreferences["channel"]>([
+  "whatsapp",
+  "email",
+  "both",
 ]);
 
 function sanitizeStatusMap(raw: unknown): Record<string, ComplianceStatus> {
@@ -54,6 +79,73 @@ function sanitizeStatusMap(raw: unknown): Record<string, ComplianceStatus> {
   return clean;
 }
 
+function attachOptionalProfileFields(
+  base: BusinessProfile,
+  rawProfile: unknown
+): BusinessProfile {
+  if (typeof rawProfile !== "object" || rawProfile === null) {
+    return base;
+  }
+  const raw = rawProfile as Record<string, unknown>;
+  const proprietorName =
+    typeof raw.proprietorName === "string"
+      ? sanitizeText(raw.proprietorName, 100)
+      : "";
+  const udyamNumber =
+    typeof raw.udyamNumber === "string"
+      ? sanitizeText(raw.udyamNumber, 40)
+      : "";
+  const alertContact =
+    typeof raw.alertContact === "string"
+      ? sanitizeText(raw.alertContact, 120)
+      : "";
+
+  return {
+    ...base,
+    ...(proprietorName ? { proprietorName } : {}),
+    ...(udyamNumber ? { udyamNumber } : {}),
+    ...(alertContact ? { alertContact } : {}),
+  };
+}
+
+function sanitizeNotificationPrefs(raw: unknown): NotificationPreferences {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return DEFAULT_NOTIFICATION_PREFS;
+  }
+  const obj = raw as Record<string, unknown>;
+  const enableDeadlines =
+    typeof obj.enableDeadlines === "boolean"
+      ? obj.enableDeadlines
+      : DEFAULT_NOTIFICATION_PREFS.enableDeadlines;
+  const enableCirculars =
+    typeof obj.enableCirculars === "boolean"
+      ? obj.enableCirculars
+      : DEFAULT_NOTIFICATION_PREFS.enableCirculars;
+  const leadDays = VALID_LEAD_DAYS.has(obj.leadDays as 7 | 15 | 30)
+    ? (obj.leadDays as 7 | 15 | 30)
+    : DEFAULT_NOTIFICATION_PREFS.leadDays;
+  const channel = VALID_CHANNELS.has(
+    obj.channel as NotificationPreferences["channel"]
+  )
+    ? (obj.channel as NotificationPreferences["channel"])
+    : DEFAULT_NOTIFICATION_PREFS.channel;
+  const dismissedIds = Array.isArray(obj.dismissedIds)
+    ? obj.dismissedIds
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0)
+        .slice(0, 200)
+    : [];
+
+  return {
+    enableDeadlines,
+    enableCirculars,
+    leadDays,
+    channel,
+    dismissedIds,
+  };
+}
+
 export function NiyamSetuApp() {
   const [profile, setProfile] = useState<BusinessProfile>(DEFAULT_PROFILE);
   const [statusMap, setStatusMap] = useState<Record<string, ComplianceStatus>>(
@@ -63,6 +155,13 @@ export function NiyamSetuApp() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
   const [referenceDate, setReferenceDate] = useState<Date | null>(null);
   const [draftingRule, setDraftingRule] = useState<ComplianceRule | null>(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(
+    DEFAULT_NOTIFICATION_PREFS
+  );
+  const [analyzedCirculars, setAnalyzedCirculars] = useState<
+    SessionCircularTriage[]
+  >([]);
 
   const hasHydratedRef = useRef(false);
 
@@ -79,7 +178,9 @@ export function NiyamSetuApp() {
           const parsed = JSON.parse(raw) as Partial<PersistedState>;
           const profileCheck = validateProfile(parsed.profile);
           if (profileCheck.ok) {
-            setProfile(profileCheck.value);
+            setProfile(
+              attachOptionalProfileFields(profileCheck.value, parsed.profile)
+            );
           }
           if (parsed.statusMap !== undefined) {
             setStatusMap(sanitizeStatusMap(parsed.statusMap));
@@ -93,6 +194,15 @@ export function NiyamSetuApp() {
         }
       } catch {
         // Ignore corrupted localStorage and continue with Preset A defaults
+      }
+
+      try {
+        const rawNotif = window.localStorage.getItem(NOTIFICATIONS_STORAGE_KEY);
+        if (rawNotif) {
+          setNotifPrefs(sanitizeNotificationPrefs(JSON.parse(rawNotif)));
+        }
+      } catch {
+        // Ignore corrupted notification preferences
       } finally {
         hasHydratedRef.current = true;
       }
@@ -103,7 +213,7 @@ export function NiyamSetuApp() {
     };
   }, []);
 
-  // Persist changes only after initial hydration completes
+  // Persist core workspace state only after initial hydration completes
   useEffect(() => {
     if (!hasHydratedRef.current) return;
     try {
@@ -118,6 +228,19 @@ export function NiyamSetuApp() {
     }
   }, [profile, statusMap, language]);
 
+  // Persist notification preferences separately
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    try {
+      window.localStorage.setItem(
+        NOTIFICATIONS_STORAGE_KEY,
+        JSON.stringify(notifPrefs)
+      );
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [notifPrefs]);
+
   // Keep <html lang="..."> aligned with active language
   useEffect(() => {
     document.documentElement.lang = language;
@@ -128,6 +251,54 @@ export function NiyamSetuApp() {
   const evaluation = useMemo(
     () => evaluateCompliance(profile, statusMap),
     [profile, statusMap]
+  );
+
+  const evaluatedRules = useMemo(
+    () => [...evaluation.applicable, ...evaluation.exempt],
+    [evaluation.applicable, evaluation.exempt]
+  );
+
+  const circularAlerts = useMemo<CircularAlertInput[]>(() => {
+    const applicableSet = new Set(
+      evaluation.applicable.map((item) => item.rule.id)
+    );
+    return analyzedCirculars.map((entry) => {
+      const matchedApplicableRuleIds = entry.result.affectedRuleIds.filter(
+        (id) => applicableSet.has(id)
+      );
+      let resolvedTitle = entry.title;
+      if (entry.isSample) {
+        const sample = SAMPLE_CIRCULARS.find((c) => c.id === entry.id);
+        if (sample) {
+          resolvedTitle = getLocalizedSampleCircular(sample, language).title;
+        }
+      } else if (entry.id.startsWith("custom-")) {
+        resolvedTitle = TRANSLATIONS[language].circulars.customResultTitle;
+      }
+      return {
+        id: entry.id,
+        title: resolvedTitle,
+        impactLevel: entry.result.impactLevel,
+        matchedApplicableRuleIds,
+        summary: entry.result.summary,
+      };
+    });
+  }, [analyzedCirculars, evaluation.applicable, language]);
+
+  const ownerAlerts = useMemo(() => {
+    if (!referenceDate) return [];
+    return computeOwnerAlerts(
+      profile,
+      evaluatedRules,
+      circularAlerts,
+      notifPrefs,
+      referenceDate
+    );
+  }, [profile, evaluatedRules, circularAlerts, notifPrefs, referenceDate]);
+
+  const hasCriticalAlerts = useMemo(
+    () => ownerAlerts.some((alert) => alert.severity === "critical"),
+    [ownerAlerts]
   );
 
   function handleSelectPreset(preset: WorkshopPreset) {
@@ -144,11 +315,60 @@ export function NiyamSetuApp() {
   function handleResetDemo() {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(NOTIFICATIONS_STORAGE_KEY);
     } catch {
       // Ignore storage errors
     }
     setProfile(DEFAULT_PROFILE);
     setStatusMap({});
+    setNotifPrefs(DEFAULT_NOTIFICATION_PREFS);
+    setAnalyzedCirculars([]);
+  }
+
+  function handleTriageComplete(payload: CircularTriageCallbackPayload) {
+    setAnalyzedCirculars((prev) => [
+      {
+        id: payload.id,
+        title: payload.title,
+        isSample: payload.isSample,
+        result: payload.result,
+      },
+      ...prev.filter((item) => item.id !== payload.id),
+    ]);
+    const alertId = `circular:${payload.id}`;
+    setNotifPrefs((prev) =>
+      prev.dismissedIds.includes(alertId)
+        ? {
+            ...prev,
+            dismissedIds: prev.dismissedIds.filter((id) => id !== alertId),
+          }
+        : prev
+    );
+  }
+
+  function handleUpdateNotifPrefs(patch: Partial<NotificationPreferences>) {
+    setNotifPrefs((prev) => ({
+      ...prev,
+      ...patch,
+    }));
+  }
+
+  function handleDismissAlert(alertId: string) {
+    setNotifPrefs((prev) =>
+      prev.dismissedIds.includes(alertId)
+        ? prev
+        : {
+            ...prev,
+            dismissedIds: [...prev.dismissedIds, alertId],
+          }
+    );
+  }
+
+  function handleRestoreDismissed() {
+    setNotifPrefs((prev) => ({
+      ...prev,
+      dismissedIds: [],
+    }));
   }
 
   const tabs: Array<{
@@ -176,7 +396,13 @@ export function NiyamSetuApp() {
   return (
     <>
       <div className="no-print flex min-h-screen flex-col bg-slate-50 text-slate-900">
-        <Header language={language} onLanguageChange={setLanguage} />
+        <Header
+          language={language}
+          onLanguageChange={setLanguage}
+          alertCount={ownerAlerts.length}
+          hasCriticalAlerts={hasCriticalAlerts}
+          onOpenNotifications={() => setNotificationsOpen(true)}
+        />
 
         <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
           <ProfilePanel
@@ -253,11 +479,30 @@ export function NiyamSetuApp() {
               role="tabpanel"
               aria-labelledby="tab-circulars"
             >
-              <CircularWatcher profile={profile} language={language} />
+              <CircularWatcher
+                profile={profile}
+                language={language}
+                onTriageComplete={handleTriageComplete}
+              />
             </div>
           )}
         </main>
       </div>
+
+      <NotificationCenter
+        isOpen={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        profile={profile}
+        evaluatedRules={evaluatedRules}
+        alerts={ownerAlerts}
+        prefs={notifPrefs}
+        language={language}
+        referenceDate={referenceDate}
+        onUpdatePrefs={handleUpdateNotifPrefs}
+        onDismissAlert={handleDismissAlert}
+        onRestoreDismissed={handleRestoreDismissed}
+        onNavigateTab={setActiveTab}
+      />
 
       <DocumentDrafterModal
         rule={draftingRule}

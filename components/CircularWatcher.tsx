@@ -35,14 +35,35 @@ import type {
   TriageResult,
 } from "@/types/compliance";
 
+export interface CircularTriageCallbackPayload {
+  id: string;
+  title: string;
+  result: TriageResult;
+  isSample: boolean;
+}
+
 interface CircularWatcherProps {
   profile: BusinessProfile;
   language: SupportedLanguage;
+  onTriageComplete?: (payload: CircularTriageCallbackPayload) => void;
 }
 
 const MAX_CIRCULAR_CHARS = 4000;
 
-export function CircularWatcher({ profile, language }: CircularWatcherProps) {
+function hashCircularText(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+export function CircularWatcher({
+  profile,
+  language,
+  onTriageComplete,
+}: CircularWatcherProps) {
   const t = TRANSLATIONS[language];
 
   const [customText, setCustomText] = useState("");
@@ -110,6 +131,28 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
       setResult(data);
       setResultTitle(title);
       setSummaryLangOverride(null);
+
+      if (onTriageComplete) {
+        const applicableSet = new Set(
+          evaluatedRules
+            .filter((item) => item.applies)
+            .map((item) => item.rule.id)
+        );
+        const hasDirectMatch = data.affectedRuleIds.some((id) =>
+          applicableSet.has(id)
+        );
+        if (hasDirectMatch) {
+          const entryId = payload.circularId
+            ? payload.circularId
+            : `custom-${hashCircularText(payload.circularText ?? title)}`;
+          onTriageComplete({
+            id: entryId,
+            title,
+            result: data,
+            isSample: Boolean(payload.circularId),
+          });
+        }
+      }
     } catch {
       setApiError(t.circulars.networkError);
     } finally {

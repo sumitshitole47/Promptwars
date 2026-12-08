@@ -1,16 +1,29 @@
 "use client";
 
-import { Factory, Globe, ShieldCheck } from "lucide-react";
+import { Bell, Factory, Globe, ShieldCheck } from "lucide-react";
 import { LANGUAGE_OPTIONS, TRANSLATIONS } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/types/compliance";
 
 interface HeaderProps {
   language: SupportedLanguage;
   onLanguageChange: (lang: SupportedLanguage) => void;
+  alertCount: number;
+  hasCriticalAlerts: boolean;
+  onOpenNotifications: () => void;
 }
 
-export function Header({ language, onLanguageChange }: HeaderProps) {
+export function Header({
+  language,
+  onLanguageChange,
+  alertCount,
+  hasCriticalAlerts,
+  onOpenNotifications,
+}: HeaderProps) {
   const t = TRANSLATIONS[language];
+  const bellLabel =
+    alertCount > 0
+      ? `${t.notifications.bellAriaLabel} (${alertCount})`
+      : t.notifications.bellAriaLabel;
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 shadow-xs backdrop-blur-md">
@@ -64,6 +77,27 @@ export function Header({ language, onLanguageChange }: HeaderProps) {
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            aria-label={bellLabel}
+            className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs leading-snug font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 sm:min-h-9 sm:min-w-9 sm:px-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
+          >
+            <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">
+              {t.notifications.bellLabel}
+            </span>
+            {alertCount > 0 && (
+              <span
+                className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-bold text-white tabular-nums ${
+                  hasCriticalAlerts ? "bg-rose-600" : "bg-indigo-600"
+                }`}
+              >
+                {alertCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </header>

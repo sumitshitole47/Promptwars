@@ -239,10 +239,16 @@ export function buildReadinessActionPlan(
   }
 
   const pollutionLabel = t.profile.pollutionShort[profile.pollutionCategory];
+  const proprietor = profile.proprietorName?.trim();
+  const udyam = profile.udyamNumber?.trim();
   const lines: string[] = [
     t.dashboard.actionPlanReportHeader,
     "==================================================",
     `${t.dashboard.actionPlanWorkshopLabel}: ${profile.name}`,
+    ...(proprietor
+      ? [`${t.dashboard.actionPlanProprietorLabel}: ${proprietor}`]
+      : []),
+    ...(udyam ? [`${t.dashboard.actionPlanUdyamLabel}: ${udyam}`] : []),
     `${t.dashboard.actionPlanLocationLabel}: ${profile.location} | ${t.profile.mpcbShort}: ${pollutionLabel}`,
     `${t.dashboard.actionPlanWorkforceLabel}: ${profile.workers} ${t.profile.workersUnit} (${t.profile.fields.contractWorkers}: ${profile.contractWorkers}, ${t.profile.fields.femaleWorkers}: ${profile.femaleWorkers})`,
     `${t.dashboard.actionPlanTurnoverLabel}: ₹${profile.annualTurnoverLakhs} ${t.simulator.lakhShort}`,

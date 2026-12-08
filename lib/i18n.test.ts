@@ -147,6 +147,67 @@ describe("i18n completeness and pure display helpers", () => {
       for (const label of Object.values(circulars.briefDriverLabels)) {
         expect(label.trim().length).toBeGreaterThan(0);
       }
+
+      // Phase 6 translation coverage: My Custom Workshop & Owner Notification Center
+      const { profile, notifications } = TRANSLATIONS[lang];
+      expect(profile.customCardTitle.trim().length).toBeGreaterThan(0);
+      expect(profile.customCardDescription.trim().length).toBeGreaterThan(0);
+      expect(profile.customCardCta.trim().length).toBeGreaterThan(0);
+      expect(profile.startFresh.trim().length).toBeGreaterThan(0);
+      expect(profile.customizeActivePreset.trim().length).toBeGreaterThan(0);
+      expect(profile.sectionA.trim().length).toBeGreaterThan(0);
+      expect(profile.sectionB.trim().length).toBeGreaterThan(0);
+      expect(profile.sectionC.trim().length).toBeGreaterThan(0);
+      expect(profile.optionalBadge.trim().length).toBeGreaterThan(0);
+      expect(profile.fields.proprietorName.trim().length).toBeGreaterThan(0);
+      expect(profile.fields.udyamNumber.trim().length).toBeGreaterThan(0);
+      expect(profile.fields.alertContact.trim().length).toBeGreaterThan(0);
+      expect(profile.hints.proprietorName.trim().length).toBeGreaterThan(0);
+      expect(profile.hints.udyamNumber.trim().length).toBeGreaterThan(0);
+      expect(profile.hints.alertContact.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanProprietorLabel.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanUdyamLabel.trim().length).toBeGreaterThan(0);
+
+      expect(notifications.bellLabel.trim().length).toBeGreaterThan(0);
+      expect(notifications.bellAriaLabel.trim().length).toBeGreaterThan(0);
+      expect(notifications.title.trim().length).toBeGreaterThan(0);
+      expect(notifications.subtitle.trim().length).toBeGreaterThan(0);
+      expect(notifications.close.trim().length).toBeGreaterThan(0);
+      expect(notifications.liveAlertsTitle.trim().length).toBeGreaterThan(0);
+      expect(notifications.restoreDismissed.trim().length).toBeGreaterThan(0);
+      expect(notifications.dismiss.trim().length).toBeGreaterThan(0);
+      expect(notifications.emptyAlertsTitle.trim().length).toBeGreaterThan(0);
+      expect(notifications.emptyAlertsBody.trim().length).toBeGreaterThan(0);
+      expect(notifications.actionsTitle.trim().length).toBeGreaterThan(0);
+      expect(notifications.downloadIcs.trim().length).toBeGreaterThan(0);
+      expect(notifications.icsDownloaded.trim().length).toBeGreaterThan(0);
+      expect(notifications.icsEmpty.trim().length).toBeGreaterThan(0);
+      expect(notifications.sendTestAlert.trim().length).toBeGreaterThan(0);
+      expect(notifications.browserAlertSent.trim().length).toBeGreaterThan(0);
+      expect(notifications.browserAlertBlocked.trim().length).toBeGreaterThan(0);
+      expect(notifications.browserAlertUnsupported.trim().length).toBeGreaterThan(0);
+      expect(notifications.prefsTitle.trim().length).toBeGreaterThan(0);
+      expect(notifications.enableDeadlines.trim().length).toBeGreaterThan(0);
+      expect(notifications.enableCirculars.trim().length).toBeGreaterThan(0);
+      expect(notifications.leadWindowLabel.trim().length).toBeGreaterThan(0);
+      expect(notifications.channelLabel.trim().length).toBeGreaterThan(0);
+      expect(notifications.previewBadge.trim().length).toBeGreaterThan(0);
+      expect(notifications.digestTitle.trim().length).toBeGreaterThan(0);
+      expect(notifications.copyDigest.trim().length).toBeGreaterThan(0);
+      expect(notifications.copied.trim().length).toBeGreaterThan(0);
+      expect(notifications.digestPreviewDisclaimer.trim().length).toBeGreaterThan(0);
+      for (const label of Object.values(notifications.severityLabels)) {
+        expect(label.trim().length).toBeGreaterThan(0);
+      }
+      for (const label of Object.values(notifications.alertKindLabels)) {
+        expect(label.trim().length).toBeGreaterThan(0);
+      }
+      for (const label of Object.values(notifications.leadDaysOptions)) {
+        expect(label.trim().length).toBeGreaterThan(0);
+      }
+      for (const label of Object.values(notifications.channelOptions)) {
+        expect(label.trim().length).toBeGreaterThan(0);
+      }
     }
   });
 });

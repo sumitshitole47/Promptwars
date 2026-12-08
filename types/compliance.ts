@@ -24,6 +24,9 @@ export interface BusinessProfile {
   isHazardous: boolean;
   annualTurnoverLakhs: number;
   pollutionCategory: PollutionCategory;
+  proprietorName?: string;
+  udyamNumber?: string;
+  alertContact?: string;
 }
 
 export type RuleTriggerMetric =
@@ -115,4 +118,32 @@ export interface WorkshopPreset {
   label: string;
   description: string;
   profile: BusinessProfile;
+}
+
+export interface NotificationPreferences {
+  enableDeadlines: boolean;
+  enableCirculars: boolean;
+  leadDays: 7 | 15 | 30;
+  channel: "whatsapp" | "email" | "both";
+  dismissedIds: string[];
+}
+
+export interface CircularAlertInput {
+  id: string;
+  title: string;
+  impactLevel: "high" | "medium" | "none";
+  matchedApplicableRuleIds: string[];
+  summary: { en: string; hi: string; mr: string };
+}
+
+export interface OwnerAlert {
+  id: string;
+  kind: "overdue" | "deadline" | "circular";
+  severity: "critical" | "high" | "medium";
+  ruleId?: string;
+  daysUntilDue?: number | null;
+  titleKey: string;
+  ruleName?: string;
+  circularTitle?: string;
+  circularSummary?: { en: string; hi: string; mr: string };
 }

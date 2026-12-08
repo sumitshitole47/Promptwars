@@ -27,6 +27,15 @@ export interface TranslationBundle {
   profile: {
     presetsTitle: string;
     activePresetBadge: string;
+    customCardTitle: string;
+    customCardDescription: string;
+    customCardCta: string;
+    startFresh: string;
+    customizeActivePreset: string;
+    sectionA: string;
+    sectionB: string;
+    sectionC: string;
+    optionalBadge: string;
     workersUnit: string;
     turnoverUnit: string;
     editButtonShow: string;
@@ -42,8 +51,10 @@ export interface TranslationBundle {
     validationHeading: string;
     fields: {
       name: string;
+      proprietorName: string;
       location: string;
       sector: string;
+      udyamNumber: string;
       workers: string;
       contractWorkers: string;
       femaleWorkers: string;
@@ -51,6 +62,12 @@ export interface TranslationBundle {
       pollutionCategory: string;
       usesPower: string;
       isHazardous: string;
+      alertContact: string;
+    };
+    hints: {
+      proprietorName: string;
+      udyamNumber: string;
+      alertContact: string;
     };
     pollutionLabels: Record<PollutionCategory, string>;
     pollutionShort: Record<PollutionCategory, string>;
@@ -108,6 +125,8 @@ export interface TranslationBundle {
     actionPlanDisclaimer: string;
     actionPlanReportHeader: string;
     actionPlanWorkshopLabel: string;
+    actionPlanProprietorLabel: string;
+    actionPlanUdyamLabel: string;
     actionPlanLocationLabel: string;
     actionPlanWorkforceLabel: string;
     actionPlanTurnoverLabel: string;
@@ -214,6 +233,49 @@ export interface TranslationBundle {
     networkError: string;
     requestFailed: string;
   };
+  notifications: {
+    bellLabel: string;
+    bellAriaLabel: string;
+    title: string;
+    subtitle: string;
+    close: string;
+    liveAlertsTitle: string;
+    restoreDismissed: string;
+    dismiss: string;
+    emptyAlertsTitle: string;
+    emptyAlertsBody: string;
+    severityLabels: Record<"critical" | "high" | "medium", string>;
+    alertKindLabels: Record<"overdue" | "deadline" | "circular", string>;
+    alertDueToday: string;
+    alertDueInDaysPrefix: string;
+    alertDueInDaysSuffix: string;
+    alertOverdueCta: string;
+    alertCircularCta: string;
+    actionsTitle: string;
+    downloadIcs: string;
+    icsDownloaded: string;
+    icsEmpty: string;
+    sendTestAlert: string;
+    browserAlertSent: string;
+    browserAlertBlocked: string;
+    browserAlertUnsupported: string;
+    browserAlertAllClearTitle: string;
+    browserAlertAllClearBody: string;
+    prefsTitle: string;
+    enableDeadlines: string;
+    enableCirculars: string;
+    leadWindowLabel: string;
+    leadDaysOptions: Record<7 | 15 | 30, string>;
+    channelLabel: string;
+    channelOptions: Record<"whatsapp" | "email" | "both", string>;
+    contactLabel: string;
+    contactNotSet: string;
+    previewBadge: string;
+    digestTitle: string;
+    copyDigest: string;
+    copied: string;
+    digestPreviewDisclaimer: string;
+  };
 }
 
 export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
@@ -233,6 +295,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
     profile: {
       presetsTitle: "One-Click Maharashtra MIDC Workshop Presets",
       activePresetBadge: "Active",
+      customCardTitle: "My Custom Workshop",
+      customCardDescription: "Enter your own MSME details",
+      customCardCta: "Custom Onboarding",
+      startFresh: "Start Fresh",
+      customizeActivePreset: "Customize Active Preset",
+      sectionA: "Section A — Workshop Identity",
+      sectionB: "Section B — Workforce & Annual Scale",
+      sectionC: "Section C — Operations, Environment & Alerts",
+      optionalBadge: "Optional",
       workersUnit: "workers",
       turnoverUnit: "L turnover",
       editButtonShow: "Edit Workshop Profile",
@@ -248,8 +319,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       validationHeading: "Fix these profile fields to update calculations:",
       fields: {
         name: "Workshop / Factory Name",
+        proprietorName: "Proprietor / Authorized Signatory Name",
         location: "Location (MIDC / City)",
         sector: "Manufacturing Sector",
+        udyamNumber: "Udyam / LIN Number",
         workers: "Direct Workers",
         contractWorkers: "Contract Workers",
         femaleWorkers: "Female Workers",
@@ -257,6 +330,14 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
         pollutionCategory: "MPCB Pollution Category",
         usesPower: "Uses electrical / mechanical power",
         isHazardous: "Involves hazardous process (chemicals, coating, solvents)",
+        alertContact: "Alert Contact (WhatsApp / Email)",
+      },
+      hints: {
+        proprietorName:
+          "Used to personalize draft letters, Action Plan export, and alert digests.",
+        udyamNumber: "e.g. UDYAM-MH-26-0012345 or Shram Suvidha LIN",
+        alertContact:
+          "Phone or email shown in the Notification Center digest preview.",
       },
       pollutionLabels: {
         white: "White (Non-polluting)",
@@ -343,6 +424,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
         "Indicative readiness plan only. Verify with a CA/legal advisor before filing.",
       actionPlanReportHeader: "NIYAMSETU AI — COMPLIANCE READINESS ACTION PLAN",
       actionPlanWorkshopLabel: "Workshop",
+      actionPlanProprietorLabel: "Proprietor / Signatory",
+      actionPlanUdyamLabel: "Udyam / LIN",
       actionPlanLocationLabel: "Location",
       actionPlanWorkforceLabel: "Workforce",
       actionPlanTurnoverLabel: "Annual Turnover",
@@ -484,6 +567,72 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       networkError: "Network error while generating statutory draft.",
       requestFailed: "Request failed",
     },
+    notifications: {
+      bellLabel: "Alerts",
+      bellAriaLabel: "Open Owner Notification Center",
+      title: "Owner Notification Center",
+      subtitle:
+        "Live deadline reminders, circular alerts, calendar export, and digest preview for",
+      close: "Close",
+      liveAlertsTitle: "Live Owner Alerts",
+      restoreDismissed: "Restore Dismissed",
+      dismiss: "Dismiss",
+      emptyAlertsTitle: "No active alerts right now",
+      emptyAlertsBody:
+        "No overdue rules, upcoming deadlines within your lead window, or matching circular impacts are active.",
+      severityLabels: {
+        critical: "Critical",
+        high: "High",
+        medium: "Medium",
+      },
+      alertKindLabels: {
+        overdue: "Overdue",
+        deadline: "Upcoming Deadline",
+        circular: "Circular Impact",
+      },
+      alertDueToday: "Due today",
+      alertDueInDaysPrefix: "Due in",
+      alertDueInDaysSuffix: "days",
+      alertOverdueCta: "Review on Dashboard",
+      alertCircularCta: "Open Circular Watcher",
+      actionsTitle: "Calendar Export & Live Browser Alert",
+      downloadIcs: "Download Calendar Reminders (.ics)",
+      icsDownloaded:
+        "Downloaded niyamsetu-deadlines.ics — import into Google Calendar or Outlook.",
+      icsEmpty:
+        "No applicable rules with recurring due dates found to export.",
+      sendTestAlert: "Send Test Browser Alert",
+      browserAlertSent: "Desktop browser notification sent!",
+      browserAlertBlocked:
+        "Browser notifications are blocked in settings. Use the .ics calendar export or copy the alert digest below.",
+      browserAlertUnsupported:
+        "Desktop browser notifications are not supported on this device/browser. Use the .ics calendar export or copy the alert digest below.",
+      browserAlertAllClearTitle: "NiyamSetu AI — All Clear",
+      browserAlertAllClearBody: "No overdue or urgent deadlines right now for",
+      prefsTitle: "Preferences & Alert Digest Preview",
+      enableDeadlines: "Deadline Reminders",
+      enableCirculars: "Circular Impact Alerts",
+      leadWindowLabel: "Lead Window",
+      leadDaysOptions: {
+        7: "7 days",
+        15: "15 days",
+        30: "30 days",
+      },
+      channelLabel: "Preferred Channel",
+      channelOptions: {
+        whatsapp: "WhatsApp",
+        email: "Email",
+        both: "Both",
+      },
+      contactLabel: "Configured Contact",
+      contactNotSet: "Not set (optional — add in Workshop Profile)",
+      previewBadge: "Preview Mode — automated dispatch planned for production",
+      digestTitle: "WhatsApp / Email Digest Preview",
+      copyDigest: "Copy Digest",
+      copied: "Copied!",
+      digestPreviewDisclaimer:
+        "Alert preview — automated WhatsApp/Email dispatch is planned for production.",
+    },
   },
   hi: {
     header: {
@@ -501,6 +650,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
     profile: {
       presetsTitle: "एक-क्लिक महाराष्ट्र MIDC कार्यशाला प्रीसेट",
       activePresetBadge: "सक्रिय",
+      customCardTitle: "मेरी कस्टम कार्यशाला",
+      customCardDescription: "अपनी खुद की MSME इकाई का विवरण दर्ज करें",
+      customCardCta: "कस्टम विवरण",
+      startFresh: "नए सिरे से शुरू करें",
+      customizeActivePreset: "सक्रिय प्रीसेट संपादित करें",
+      sectionA: "खंड A — कार्यशाला पहचान",
+      sectionB: "खंड B — कार्यबल एवं वार्षिक स्तर",
+      sectionC: "खंड C — संचालन, पर्यावरण एवं अलर्ट",
+      optionalBadge: "वैकल्पिक",
       workersUnit: "कर्मचारी",
       turnoverUnit: "लाख टर्नओवर",
       editButtonShow: "कार्यशाला प्रोफ़ाइल संपादित करें",
@@ -516,8 +674,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       validationHeading: "गणना अपडेट करने के लिए इन फ़ील्ड्स को ठीक करें:",
       fields: {
         name: "कार्यशाला / कारखाने का नाम",
+        proprietorName: "स्वामी / अधिकृत हस्ताक्षरकर्ता का नाम",
         location: "स्थान (MIDC / शहर)",
         sector: "विनिर्माण क्षेत्र",
+        udyamNumber: "उद्यम (Udyam) / LIN संख्या",
         workers: "सीधे कर्मचारी",
         contractWorkers: "ठेका कर्मचारी",
         femaleWorkers: "महिला कर्मचारी",
@@ -525,6 +685,14 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
         pollutionCategory: "MPCB प्रदूषण श्रेणी",
         usesPower: "बिजली / यांत्रिक शक्ति का उपयोग होता है",
         isHazardous: "खतरनाक प्रक्रिया शामिल है (रसायन, कोटिंग, सॉल्वेंट)",
+        alertContact: "अलर्ट संपर्क (WhatsApp / Email)",
+      },
+      hints: {
+        proprietorName:
+          "ड्राफ्ट पत्र, कार्य योजना और अलर्ट सारांश को व्यक्तिगत बनाने के लिए उपयोग होता है।",
+        udyamNumber: "उदा. UDYAM-MH-26-0012345 या श्रम सुविधा LIN",
+        alertContact:
+          "नोटिफिकेशन सेंटर डाइजेस्ट पूर्वावलोकन में प्रदर्शित फ़ोन या ईमेल।",
       },
       pollutionLabels: {
         white: "व्हाइट (गैर-प्रदूषणकारी)",
@@ -611,6 +779,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
         "केवल संकेतक तत्परता योजना। दाखिल करने से पहले CA/कानूनी सलाहकार से सत्यापित करें। (Verify with a CA/legal advisor before filing.)",
       actionPlanReportHeader: "नियमसेतु AI — अनुपालन तत्परता कार्य योजना",
       actionPlanWorkshopLabel: "कार्यशाला",
+      actionPlanProprietorLabel: "स्वामी / हस्ताक्षरकर्ता",
+      actionPlanUdyamLabel: "उद्यम / LIN",
       actionPlanLocationLabel: "स्थान",
       actionPlanWorkforceLabel: "कार्यबल",
       actionPlanTurnoverLabel: "वार्षिक टर्नओवर",
@@ -750,6 +920,74 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       networkError: "वैधानिक ड्राफ्ट तैयार करते समय नेटवर्क त्रुटि हुई।",
       requestFailed: "अनुरोध विफल रहा",
     },
+    notifications: {
+      bellLabel: "अलर्ट",
+      bellAriaLabel: "स्वामी सूचना केंद्र खोलें",
+      title: "स्वामी सूचना केंद्र (Notification Center)",
+      subtitle:
+        "तत्काल समय-सीमा अनुस्मारक, परिपत्र अलर्ट, कैलेंडर निर्यात और सारांश:",
+      close: "बंद करें",
+      liveAlertsTitle: "लाइव स्वामी अलर्ट",
+      restoreDismissed: "खारिज अलर्ट वापस लाएं",
+      dismiss: "खारिज करें",
+      emptyAlertsTitle: "अभी कोई सक्रिय अलर्ट नहीं है",
+      emptyAlertsBody:
+        "कोई अतिदेय नियम, चुनी गई अवधि में आगामी अंतिम तिथि या मेल खाने वाला परिपत्र प्रभाव सक्रिय नहीं है।",
+      severityLabels: {
+        critical: "गंभीर",
+        high: "उच्च",
+        medium: "मध्यम",
+      },
+      alertKindLabels: {
+        overdue: "अतिदेय",
+        deadline: "आगामी अंतिम तिथि",
+        circular: "परिपत्र प्रभाव",
+      },
+      alertDueToday: "आज अंतिम तिथि",
+      alertDueInDaysPrefix: "शेष",
+      alertDueInDaysSuffix: "दिन",
+      alertOverdueCta: "डैशबोर्ड पर देखें",
+      alertCircularCta: "सर्कुलर वॉचर खोलें",
+      actionsTitle: "कैलेंडर निर्यात एवं लाइव ब्राउज़र अलर्ट",
+      downloadIcs: "कैलेंडर अनुस्मारक डाउनलोड करें (.ics)",
+      icsDownloaded:
+        "niyamsetu-deadlines.ics डाउनलोड हो गया — Google Calendar या Outlook में इम्पोर्ट करें।",
+      icsEmpty:
+        "निर्यात करने के लिए आवर्ती अंतिम तिथि वाला कोई लागू नियम नहीं मिला।",
+      sendTestAlert: "टेस्ट ब्राउज़र अलर्ट भेजें",
+      browserAlertSent: "डेस्कटॉप ब्राउज़र सूचना भेजी गई!",
+      browserAlertBlocked:
+        "ब्राउज़र सेटिंग्स में सूचनाएं अवरुद्ध हैं। इसके बजाय .ics कैलेंडर निर्यात या नीचे दिया अलर्ट सारांश कॉपी करें।",
+      browserAlertUnsupported:
+        "इस डिवाइस/ब्राउज़र पर डेस्कटॉप सूचना समर्थित नहीं है। .ics कैलेंडर निर्यात या नीचे दिया अलर्ट सारांश उपयोग करें।",
+      browserAlertAllClearTitle: "नियमसेतु AI — कोई लंबित अलर्ट नहीं",
+      browserAlertAllClearBody:
+        "इनके लिए अभी कोई अतिदेय या तत्काल समय-सीमा नहीं है:",
+      prefsTitle: "प्राथमिकताएं एवं अलर्ट डाइजेस्ट पूर्वावलोकन",
+      enableDeadlines: "समय-सीमा अनुस्मारक",
+      enableCirculars: "परिपत्र प्रभाव अलर्ट",
+      leadWindowLabel: "अग्रिम चेतावनी अवधि",
+      leadDaysOptions: {
+        7: "7 दिन",
+        15: "15 दिन",
+        30: "30 दिन",
+      },
+      channelLabel: "पसंदीदा माध्यम",
+      channelOptions: {
+        whatsapp: "WhatsApp",
+        email: "ईमेल",
+        both: "दोनों",
+      },
+      contactLabel: "दर्ज संपर्क",
+      contactNotSet: "दर्ज नहीं (वैकल्पिक — कार्यशाला प्रोफ़ाइल में जोड़ें)",
+      previewBadge:
+        "पूर्वावलोकन मोड — उत्पादन (production) में स्वचालित भेजने की सुविधा प्रस्तावित",
+      digestTitle: "WhatsApp / ईमेल डाइजेस्ट पूर्वावलोकन",
+      copyDigest: "सारांश कॉपी करें",
+      copied: "कॉपी हो गया!",
+      digestPreviewDisclaimer:
+        "अलर्ट पूर्वावलोकन — उत्पादन में स्वचालित WhatsApp/Email भेजने की सुविधा प्रस्तावित है।",
+    },
   },
   mr: {
     header: {
@@ -767,6 +1005,15 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
     profile: {
       presetsTitle: "एक-क्लिक महाराष्ट्र MIDC कारखाना प्रीसेट",
       activePresetBadge: "सक्रिय",
+      customCardTitle: "माझा कस्टम कारखाना",
+      customCardDescription: "तुमच्या स्वतःच्या MSME युनिटचा तपशील भरा",
+      customCardCta: "कस्टम नोंदणी",
+      startFresh: "नव्याने सुरुवात करा",
+      customizeActivePreset: "सक्रिय प्रीसेट सानुकूलित करा",
+      sectionA: "विभाग A — कारखाना ओळख",
+      sectionB: "विभाग B — मनुष्यबळ आणि वार्षिक उलाढाल",
+      sectionC: "विभाग C — कामकाज, पर्यावरण आणि सूचना",
+      optionalBadge: "ऐच्छिक",
       workersUnit: "कामगार",
       turnoverUnit: "लाख उलाढाल",
       editButtonShow: "कारखाना प्रोफाइल संपादित करा",
@@ -782,8 +1029,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       validationHeading: "गणना अपडेट करण्यासाठी हे रकाने दुरुस्त करा:",
       fields: {
         name: "कारखाना / कार्यशाळेचे नाव",
+        proprietorName: "मालक / अधिकृत स्वाक्षरीकर्त्याचे नाव",
         location: "ठिकाण (MIDC / शहर)",
         sector: "उत्पादन क्षेत्र",
+        udyamNumber: "उद्यम (Udyam) / LIN क्रमांक",
         workers: "थेट कामगार",
         contractWorkers: "कंत्राटी कामगार",
         femaleWorkers: "महिला कामगार",
@@ -791,6 +1040,14 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
         pollutionCategory: "MPCB प्रदूषण श्रेणी",
         usesPower: "वीज / यांत्रिक शक्ती वापरली जाते",
         isHazardous: "धोकादायक प्रक्रिया समाविष्ट आहे (रसायने, कोटिंग, सॉल्व्हेंट)",
+        alertContact: "सूचना संपर्क (WhatsApp / Email)",
+      },
+      hints: {
+        proprietorName:
+          "मसुदा पत्रे, कृती योजना आणि सूचना सारांश वैयक्तिकृत करण्यासाठी वापरले जाते.",
+        udyamNumber: "उदा. UDYAM-MH-26-0012345 किंवा श्रम सुविधा LIN",
+        alertContact:
+          "नोटिफिकेशन सेंटर सारांश पूर्वावलोकनामध्ये दाखवला जाणारा फोन किंवा ईमेल.",
       },
       pollutionLabels: {
         white: "व्हाईट (प्रदूषणविरहित)",
@@ -877,6 +1134,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
         "केवळ अंदाजे सज्जता योजना. दाखल करण्यापूर्वी CA/कायदेशीर सल्लागाराकडून पडताळणी करा. (Verify with a CA/legal advisor before filing.)",
       actionPlanReportHeader: "नियमसेतू AI — अनुपालन सज्जता कृती योजना",
       actionPlanWorkshopLabel: "कारखाना",
+      actionPlanProprietorLabel: "मालक / स्वाक्षरीकर्ता",
+      actionPlanUdyamLabel: "उद्यम / LIN",
       actionPlanLocationLabel: "ठिकाण",
       actionPlanWorkforceLabel: "मनुष्यबळ",
       actionPlanTurnoverLabel: "वार्षिक उलाढाल",
@@ -1015,6 +1274,74 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       disclaimerLabel: "जबाबदार AI सूचना",
       networkError: "वैधानिक मसुदा तयार करताना नेटवर्क त्रुटी आली.",
       requestFailed: "विनंती अयशस्वी",
+    },
+    notifications: {
+      bellLabel: "सूचना",
+      bellAriaLabel: "मालक सूचना केंद्र उघडा",
+      title: "मालक सूचना केंद्र (Notification Center)",
+      subtitle:
+        "तात्काळ मुदत स्मरणपत्रे, परिपत्रक सूचना, कॅलेंडर निर्यात आणि सारांश:",
+      close: "बंद करा",
+      liveAlertsTitle: "थेट मालक सूचना",
+      restoreDismissed: "वगळलेल्या सूचना परत आणा",
+      dismiss: "वगळा",
+      emptyAlertsTitle: "सध्या कोणतीही सक्रिय सूचना नाही",
+      emptyAlertsBody:
+        "कोणताही मुदतबाह्य नियम, निवडलेल्या कालावधीत येणारी अंतिम तारीख किंवा जुळणारा परिपत्रक परिणाम सक्रिय नाही.",
+      severityLabels: {
+        critical: "अत्यावश्यक",
+        high: "उच्च",
+        medium: "मध्यम",
+      },
+      alertKindLabels: {
+        overdue: "मुदतबाह्य",
+        deadline: "येणारी अंतिम तारीख",
+        circular: "परिपत्रक परिणाम",
+      },
+      alertDueToday: "आज अंतिम तारीख",
+      alertDueInDaysPrefix: "मुदत",
+      alertDueInDaysSuffix: "दिवस बाकी",
+      alertOverdueCta: "डॅशबोर्डवर पहा",
+      alertCircularCta: "परिपत्रक वॉचर उघडा",
+      actionsTitle: "कॅलेंडर निर्यात आणि थेट ब्राउझर सूचना",
+      downloadIcs: "कॅलेंडर स्मरणपत्रे डाउनलोड करा (.ics)",
+      icsDownloaded:
+        "niyamsetu-deadlines.ics डाउनलोड झाले — Google Calendar किंवा Outlook मध्ये इम्पोर्ट करा.",
+      icsEmpty:
+        "निर्यात करण्यासाठी आवर्ती अंतिम तारीख असलेला लागू नियम आढळला नाही.",
+      sendTestAlert: "चाचणी ब्राउझर सूचना पाठवा",
+      browserAlertSent: "डेस्कटॉप ब्राउझर सूचना पाठवली!",
+      browserAlertBlocked:
+        "ब्राउझर सेटिंग्जमध्ये सूचना बंद आहेत. त्याऐवजी .ics कॅलेंडर निर्यात किंवा खालील सूचना सारांश कॉपी करा.",
+      browserAlertUnsupported:
+        "या डिव्हाइस/ब्राउझरवर डेस्कटॉप सूचना समर्थित नाही. .ics कॅलेंडर निर्यात किंवा खालील सूचना सारांश वापरा.",
+      browserAlertAllClearTitle: "नियमसेतू AI — सर्व स्थिती सामान्य",
+      browserAlertAllClearBody:
+        "सध्या कोणतीही मुदतबाह्य किंवा तातडीची अंतिम तारीख नाही:",
+      prefsTitle: "प्राधान्यक्रम आणि सूचना सारांश पूर्वावलोकन",
+      enableDeadlines: "अंतिम तारीख स्मरणपत्रे",
+      enableCirculars: "परिपत्रक परिणाम सूचना",
+      leadWindowLabel: "आगाऊ सूचना कालावधी",
+      leadDaysOptions: {
+        7: "७ दिवस",
+        15: "१५ दिवस",
+        30: "३० दिवस",
+      },
+      channelLabel: "पसंतीचे माध्यम",
+      channelOptions: {
+        whatsapp: "WhatsApp",
+        email: "ईमेल",
+        both: "दोन्ही",
+      },
+      contactLabel: "नोंदवलेला संपर्क",
+      contactNotSet: "नोंदवलेले नाही (ऐच्छिक — कारखाना प्रोफाइलमध्ये जोडा)",
+      previewBadge:
+        "पूर्वावलोकन मोड — उत्पादनासाठी स्वयंचलित पाठवण्याची सुविधा नियोजित",
+      digestTitle: "WhatsApp / ईमेल सारांश पूर्वावलोकन",
+      copyDigest: "सारांश कॉपी करा",
+      copied: "कॉपी झाले!",
+      digestPreviewDisclaimer:
+        "सूचना पूर्वावलोकन — उत्पादनासाठी स्वयंचलित WhatsApp/Email पाठवण्याची सुविधा नियोजित आहे.",
     },
   },
 };
