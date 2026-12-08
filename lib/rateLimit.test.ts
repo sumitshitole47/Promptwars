@@ -61,4 +61,18 @@ describe("rateLimit", () => {
     const unknownReq = new Request("http://localhost:3000/api/triage-circular");
     expect(getClientIp(unknownReq)).toBe("unknown");
   });
+
+  it("prunes expired buckets and enforces hard entry cap at cleanup threshold", () => {
+    for (let i = 0; i < 250; i += 1) {
+      checkRateLimit(`expired-client-${i}`);
+    }
+    vi.advanceTimersByTime(RATE_LIMIT_WINDOW_MS + 1);
+    expect(checkRateLimit("fresh-client").allowed).toBe(true);
+
+    // Fill past HARD_CAP_ENTRIES (5000) with unexpired keys to exercise overflow eviction
+    for (let i = 0; i < 5005; i += 1) {
+      checkRateLimit(`active-client-${i}`);
+    }
+    expect(checkRateLimit("after-cap-client").allowed).toBe(true);
+  });
 });

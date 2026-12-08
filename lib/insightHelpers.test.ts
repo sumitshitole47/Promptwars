@@ -235,6 +235,38 @@ describe("buildReadinessActionPlan", () => {
       "Verify with a CA/legal advisor before filing."
     );
   });
+
+  it("formats singular worker/contract cliffs, proprietor/udyam metadata, and empty buckets", () => {
+    const profileWithMeta: BusinessProfile = {
+      ...PRESET_A,
+      workers: 9,
+      contractWorkers: 49,
+      proprietorName: "Vikram Shinde",
+      udyamNumber: "UDYAM-MH-26-0011999",
+    };
+
+    const evalAllCompliant = evaluateCompliance(
+      profileWithMeta,
+      Object.fromEntries(COMPLIANCE_RULES.map((r) => [r.id, "compliant" as const]))
+    );
+    const cliffs = computeThresholdRadar(profileWithMeta, COMPLIANCE_RULES);
+
+    const plan = buildReadinessActionPlan(
+      profileWithMeta,
+      [...evalAllCompliant.applicable, ...evalAllCompliant.exempt],
+      cliffs,
+      "en"
+    );
+
+    expect(plan.overdue).toHaveLength(0);
+    expect(plan.pending).toHaveLength(0);
+    expect(plan.plainText).toContain("Vikram Shinde");
+    expect(plan.plainText).toContain("UDYAM-MH-26-0011999");
+    expect(plan.plainText).toContain("+1 worker");
+    expect(plan.plainText).toContain("+1 contract worker");
+    expect(plan.plainText).toContain("No rules marked overdue.");
+    expect(plan.plainText).toContain("No pending rules.");
+  });
 });
 
 describe("buildCircularImpactBrief", () => {
@@ -320,5 +352,30 @@ describe("buildCircularImpactBrief", () => {
       { key: "sector", value: PRESET_A.sector },
       { key: "workers", value: PRESET_A.workers },
     ]);
+  });
+
+  it("extracts femaleWorkers, contractWorkers, pollutionCategory, and always drivers accurately", () => {
+    const fullTriage: TriageResult = {
+      impactLevel: "high",
+      affectedRuleIds: [
+        "grievance-redressal-committee",
+        "osh-contract-labour-licence",
+        "mpcb-consent-to-operate",
+        "maharashtra-profession-tax",
+      ],
+      summary: { en: "All drivers", hi: "सभी कारक", mr: "सर्व घटक" },
+      source: "ai",
+    };
+
+    const brief = buildCircularImpactBrief(fullTriage, PRESET_A, presetARules);
+    expect(brief.profileDrivers).toEqual(
+      expect.arrayContaining([
+        { key: "workers", value: PRESET_A.workers },
+        { key: "femaleWorkers", value: PRESET_A.femaleWorkers },
+        { key: "contractWorkers", value: PRESET_A.contractWorkers },
+        { key: "pollutionCategory", value: PRESET_A.pollutionCategory },
+        { key: "location", value: PRESET_A.location },
+      ])
+    );
   });
 });

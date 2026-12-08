@@ -6,10 +6,13 @@ import {
   getLocalizedPreset,
   getLocalizedRule,
   getLocalizedSampleCircular,
+  getRuleTranslation,
+  getUiCopy,
   localizeValidationError,
   RULE_TRANSLATIONS,
   SAMPLE_CIRCULAR_TRANSLATIONS,
   TRANSLATIONS,
+  VALIDATION_ERROR_TRANSLATIONS,
 } from "@/lib/i18n";
 import {
   COMPLIANCE_RULES,
@@ -104,6 +107,30 @@ describe("i18n completeness and pure display helpers", () => {
     expect(localizeValidationError(sampleErr, "en")).toBe(sampleErr);
     expect(localizeValidationError(sampleErr, "hi")).not.toBe(sampleErr);
     expect(localizeValidationError(sampleErr, "mr")).not.toBe(sampleErr);
+
+    // Assert every validation error string (including optional profile fields) translates to hi & mr
+    const requiredValidationMessages = [
+      ...Object.keys(VALIDATION_ERROR_TRANSLATIONS),
+      "Proprietor name must be a string.",
+      "Udyam / LIN number must be a string.",
+      "Alert contact must be a string.",
+    ];
+    for (const msg of requiredValidationMessages) {
+      expect(localizeValidationError(msg, "hi").trim().length).toBeGreaterThan(0);
+      expect(localizeValidationError(msg, "hi")).not.toBe(msg);
+      expect(localizeValidationError(msg, "mr").trim().length).toBeGreaterThan(0);
+      expect(localizeValidationError(msg, "mr")).not.toBe(msg);
+    }
+
+    expect(formatDueDate("malformed", "en")).toBe("malformed");
+    expect(formatDueDate("2026-13-01", "hi")).toBe("2026-13-01");
+
+    expect(getUiCopy("hi")).toBe(TRANSLATIONS.hi);
+    expect(getUiCopy("unknown" as SupportedLanguage)).toBe(TRANSLATIONS.en);
+
+    const customRule = { ...COMPLIANCE_RULES[0], id: "unmapped-rule" };
+    expect(getRuleTranslation(customRule, "hi").name).toBe(customRule.name);
+    expect(getLocalizedRule(customRule, "mr").name).toBe(customRule.name);
 
     for (const lang of LANGUAGES) {
       expect(TRANSLATIONS[lang].modal.checklistTitle.trim().length).toBeGreaterThan(0);
@@ -216,6 +243,56 @@ describe("i18n completeness and pure display helpers", () => {
       expect(dashboard.dateUnverified.trim().length).toBeGreaterThan(0);
       expect(dashboard.shareWhatsApp.trim().length).toBeGreaterThan(0);
       expect(notifications.shareWhatsApp.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("localizes edge threshold distance notes across white, non-power, hazardous, contract, and turnover variants", () => {
+    const edgeProfile = {
+      ...WORKSHOP_PRESETS[0].profile,
+      workers: 1,
+      contractWorkers: 50,
+      femaleWorkers: 0,
+      usesPower: false,
+      isHazardous: true,
+      annualTurnoverLakhs: 40,
+      pollutionCategory: "white" as const,
+    };
+
+    const gteTurnoverRule = {
+      ...COMPLIANCE_RULES.find((r) => r.id === "gst-registration")!,
+      id: "custom-gte-turnover",
+      trigger: { metric: "turnoverLakhs" as const, min: 50, operator: "gte" as const },
+    };
+
+    const evalEdge = evaluateCompliance(edgeProfile, {}, [
+      ...COMPLIANCE_RULES,
+      gteTurnoverRule,
+    ]);
+    const allEdge = [...evalEdge.applicable, ...evalEdge.exempt];
+
+    for (const item of allEdge) {
+      for (const lang of LANGUAGES) {
+        const note = getLocalizedDistanceNote(item, edgeProfile, lang);
+        expect(note.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    // Non-power 40+ applicable factory licence & POSH with 0 female workers
+    const nonPower40 = {
+      ...edgeProfile,
+      workers: 40,
+      contractWorkers: 10,
+      femaleWorkers: 0,
+      annualTurnoverLakhs: 60,
+    };
+    const eval40 = evaluateCompliance(nonPower40, {}, [
+      ...COMPLIANCE_RULES,
+      gteTurnoverRule,
+    ]);
+    for (const item of [...eval40.applicable, ...eval40.exempt]) {
+      for (const lang of ["hi", "mr"] as const) {
+        expect(getLocalizedDistanceNote(item, nonPower40, lang).length).toBeGreaterThan(0);
+      }
     }
   });
 });

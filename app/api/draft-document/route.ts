@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import {
-  classifyAiError,
   extractJson,
   generateWith503Retry,
   getAiClient,
@@ -9,6 +8,12 @@ import {
   validateDraftOutput,
   wrapUntrusted,
 } from "@/lib/aiHelpers";
+import {
+  AI_ATTEMPT_TIMEOUT_MS,
+  jsonError,
+  logAiFallbackError,
+  validateJsonContentType,
+} from "@/lib/apiUtils";
 import { buildFallbackDraft, DRAFT_DISCLAIMER } from "@/lib/draftTemplates";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { COMPLIANCE_RULES } from "@/lib/rulesData";
@@ -57,36 +62,40 @@ function filterSuppliedMissingFields(
   });
 }
 
+/**
+ * Handles `POST /api/draft-document` requests to generate a pre-filled statutory draft in EN/HI/MR.
+ * Enforces `application/json` (`415`), 20 KB size cap (`413`), rule/profile/language validation (`400`),
+ * per-IP rate limiting, and a `12s/attempt` Gemini timeout budget with deterministic template fallback.
+ *
+ * @param request - Incoming HTTP `Request` with `{ ruleId, profile, language }`.
+ * @returns JSON `NextResponse` containing a `DraftDocumentResult` or safe error payload.
+ */
 export async function POST(request: Request) {
+  const contentTypeError = validateJsonContentType(request);
+  if (contentTypeError) {
+    return contentTypeError;
+  }
+
   const parsedBody = await parseJsonBodyWithLimit(request);
   if (!parsedBody.ok) {
-    return NextResponse.json(
-      { error: parsedBody.error },
-      { status: parsedBody.status }
-    );
+    return jsonError(parsedBody.status, parsedBody.error);
   }
   const body = parsedBody.data;
 
   if (typeof body.ruleId !== "string" || !body.ruleId.trim()) {
-    return NextResponse.json(
-      { error: "ruleId must be a non-empty string." },
-      { status: 400 }
-    );
+    return jsonError(400, "ruleId must be a non-empty string.");
   }
 
   const rule = COMPLIANCE_RULES.find(
     (r) => r.id === (body.ruleId as string).trim()
   );
   if (!rule) {
-    return NextResponse.json({ error: "Unknown ruleId." }, { status: 400 });
+    return jsonError(400, "Unknown ruleId.");
   }
 
   const profileValidation = validateProfile(body.profile);
   if (!profileValidation.ok) {
-    return NextResponse.json(
-      { error: profileValidation.errors.join(" ") },
-      { status: 400 }
-    );
+    return jsonError(400, profileValidation.errors.join(" "));
   }
   const validProfile = profileValidation.value;
 
@@ -94,10 +103,7 @@ export async function POST(request: Request) {
     typeof body.language !== "string" ||
     !ALLOWED_LANGUAGES.has(body.language as SupportedLanguage)
   ) {
-    return NextResponse.json(
-      { error: "Language must be one of: en, hi, mr." },
-      { status: 400 }
-    );
+    return jsonError(400, "Language must be one of: en, hi, mr.");
   }
   const language = body.language as SupportedLanguage;
 
@@ -143,7 +149,7 @@ export async function POST(request: Request) {
     "Mark every remaining missing or unknown detail explicitly as [FILL: field name] in documentText and list each missing field in missingFields (max 20 items).",
     "Do NOT add a legal disclaimer to documentText; the server appends the official disclaimer separately.",
     `Write headings, explanations, and draft content in ${LANGUAGE_LABEL[language]}.`,
-    "Return strict JSON matching: {\"documentText\": string, \"missingFields\": string[]}.",
+    'Return strict JSON matching: {"documentText": string, "missingFields": string[]}.',
   ].join(" ");
 
   const prompt = [
@@ -159,7 +165,7 @@ export async function POST(request: Request) {
         config: {
           systemInstruction,
           responseMimeType: "application/json",
-          abortSignal: AbortSignal.timeout(20000),
+          abortSignal: AbortSignal.timeout(AI_ATTEMPT_TIMEOUT_MS),
         },
       })
     );
@@ -184,9 +190,7 @@ export async function POST(request: Request) {
       parsed === null ? "invalid-json" : "invalid-schema"
     );
   } catch (err) {
-    const reason = classifyAiError(err);
-    const status = (err as { status?: number })?.status ?? "none";
-    console.warn("[draft-document] fallback:", reason, "status:", status);
+    logAiFallbackError("draft-document", err);
   }
 
   return NextResponse.json(buildFallbackDraft(rule, validProfile, language), {

@@ -38,7 +38,8 @@ import type {
   SupportedLanguage,
 } from "@/types/compliance";
 
-interface NotificationCenterProps {
+/** Props accepted by `NotificationCenter`. */
+export interface NotificationCenterProps {
   isOpen: boolean;
   onClose: () => void;
   profile: BusinessProfile;
@@ -73,6 +74,14 @@ function isPointerOutsideDialog(
   );
 }
 
+/**
+ * Native slide-over `<dialog>` drawer surfacing active overdue/deadline/circular alerts,
+ * RFC 5545 `.ics` calendar reminder downloads, browser notification tests, lead-window preferences,
+ * and localized WhatsApp/Email digest previews.
+ *
+ * @param props - Drawer visibility, active alerts, preferences, profile, and callbacks.
+ * @returns Native modal `<dialog>` drawer.
+ */
 export function NotificationCenter({
   isOpen,
   onClose,

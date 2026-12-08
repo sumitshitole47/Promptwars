@@ -4,7 +4,8 @@ import { Bell, Factory, Globe, ShieldCheck } from "lucide-react";
 import { LANGUAGE_OPTIONS, TRANSLATIONS } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/types/compliance";
 
-interface HeaderProps {
+/** Props accepted by `Header`. */
+export interface HeaderProps {
   language: SupportedLanguage;
   onLanguageChange: (lang: SupportedLanguage) => void;
   alertCount: number;
@@ -12,6 +13,13 @@ interface HeaderProps {
   onOpenNotifications: () => void;
 }
 
+/**
+ * Sticky top navigation header displaying the NiyamSetu AI brand title (`<h1>`),
+ * Industries vertical badge, EN/HI/MR language toggle, and Notification Center bell trigger.
+ *
+ * @param props - Active language, alert badge state, and event callbacks.
+ * @returns Sticky `<header>` landmark.
+ */
 export function Header({
   language,
   onLanguageChange,

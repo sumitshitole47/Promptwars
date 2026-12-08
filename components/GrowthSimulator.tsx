@@ -18,13 +18,21 @@ import {
 import { COMPLIANCE_RULES } from "@/lib/rulesData";
 import type { BusinessProfile, SupportedLanguage } from "@/types/compliance";
 
-interface GrowthSimulatorProps {
+/** Props accepted by `GrowthSimulator`. */
+export interface GrowthSimulatorProps {
   profile: BusinessProfile;
   language: SupportedLanguage;
 }
 
 const INR_FORMATTER = new Intl.NumberFormat("en-IN");
 
+/**
+ * Interactive "What-If Growth Cliff" simulator and Threshold Radar comparing the active
+ * workshop profile against simulated direct workers, contract workers, and annual turnover.
+ *
+ * @param props - Active workshop profile and UI language.
+ * @returns Growth Cliff Simulator tab panel section.
+ */
 export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
   const t = TRANSLATIONS[language];
 
@@ -136,10 +144,11 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
   }
 
   return (
-    <section
-      aria-labelledby="growth-simulator-heading"
-      className="space-y-6"
-    >
+    <div className="space-y-6">
+      <h2 id="growth-simulator-heading" className="sr-only">
+        {t.tabs.simulator}
+      </h2>
+
       {/* Next Regulatory Cliffs (Threshold Radar) */}
       <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-b from-indigo-50/45 via-white to-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -204,7 +213,10 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
                         className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs leading-snug font-semibold text-white shadow-2xs transition hover:bg-indigo-700 sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                       >
                         <span>{t.simulator.radarSimulateButton}</span>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <ArrowRight
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                       </button>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -236,12 +248,9 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
                 className="h-5 w-5 shrink-0 text-indigo-600"
                 aria-hidden="true"
               />
-              <h2
-                id="growth-simulator-heading"
-                className="text-lg leading-snug font-bold text-slate-900"
-              >
+              <h3 className="text-lg leading-snug font-bold text-slate-900">
                 {t.simulator.title}
-              </h2>
+              </h3>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-slate-600">
               {t.simulator.subtitle}
@@ -269,7 +278,10 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
               </label>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-900 tabular-nums shadow-2xs">
                 <span className="text-slate-600">{profile.workers}</span>
-                <ArrowRight className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3 w-3 text-slate-500"
+                  aria-hidden="true"
+                />
                 <span className="font-bold text-indigo-700">{simWorkers}</span>
               </span>
             </div>
@@ -305,7 +317,10 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
                 <span className="text-slate-600">
                   ₹{profile.annualTurnoverLakhs} {t.simulator.lakhShort}
                 </span>
-                <ArrowRight className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                <ArrowRight
+                  className="h-3 w-3 text-slate-500"
+                  aria-hidden="true"
+                />
                 <span className="font-bold text-indigo-700">
                   ₹{simTurnover} {t.simulator.lakhShort}
                 </span>
@@ -346,8 +361,13 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
                 <span className="text-slate-600">
                   {profile.contractWorkers}
                 </span>
-                <ArrowRight className="h-3 w-3 text-slate-500" aria-hidden="true" />
-                <span className="font-bold text-indigo-700">{simContractWorkers}</span>
+                <ArrowRight
+                  className="h-3 w-3 text-slate-500"
+                  aria-hidden="true"
+                />
+                <span className="font-bold text-indigo-700">
+                  {simContractWorkers}
+                </span>
               </span>
             </div>
             <input
@@ -436,6 +456,6 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }

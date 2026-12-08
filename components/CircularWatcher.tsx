@@ -35,6 +35,7 @@ import type {
   TriageResult,
 } from "@/types/compliance";
 
+/** Payload emitted to parent workspace state after triaging a circular. */
 export interface CircularTriageCallbackPayload {
   id: string;
   title: string;
@@ -42,7 +43,8 @@ export interface CircularTriageCallbackPayload {
   isSample: boolean;
 }
 
-interface CircularWatcherProps {
+/** Props accepted by `CircularWatcher`. */
+export interface CircularWatcherProps {
   profile: BusinessProfile;
   language: SupportedLanguage;
   onTriageComplete?: (payload: CircularTriageCallbackPayload) => void;
@@ -59,6 +61,14 @@ function hashCircularText(text: string): string {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
+/**
+ * Regulatory Change-Watcher tab panel displaying 5 preloaded illustrative circulars,
+ * a custom circular input form, AI/fallback triage summaries in EN/HI/MR, and a
+ * deterministic 5-Point Glass-Box Circular Impact Brief.
+ *
+ * @param props - Active workshop profile, UI language, and triage completion callback.
+ * @returns Circular Watcher tab panel view.
+ */
 export function CircularWatcher({
   profile,
   language,
@@ -208,19 +218,26 @@ export function CircularWatcher({
 
   return (
     <div className="space-y-6">
+      <h2 id="circular-watcher-heading" className="sr-only">
+        {t.tabs.circulars}
+      </h2>
+
       {/* 5 Preloaded Sample Circulars */}
       <section
         aria-labelledby="sample-circulars-heading"
         className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6"
       >
         <div className="flex items-center gap-2">
-          <BellRing className="h-5 w-5 shrink-0 text-indigo-600" aria-hidden="true" />
-          <h2
+          <BellRing
+            className="h-5 w-5 shrink-0 text-indigo-600"
+            aria-hidden="true"
+          />
+          <h3
             id="sample-circulars-heading"
             className="text-lg leading-snug font-bold text-slate-900"
           >
             {t.circulars.samplesTitle}
-          </h2>
+          </h3>
         </div>
         <p className="mt-1 text-sm leading-relaxed text-slate-600">
           {t.circulars.samplesSubtitle}
@@ -247,9 +264,9 @@ export function CircularWatcher({
                       {circular.date}
                     </span>
                   </div>
-                  <h3 className="mt-2.5 text-sm leading-snug font-bold text-slate-900">
+                  <h4 className="mt-2.5 text-sm leading-snug font-bold text-slate-900">
                     {localizedCircular.title}
-                  </h3>
+                  </h4>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
                     {localizedCircular.body}
                   </p>
@@ -274,7 +291,10 @@ export function CircularWatcher({
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <Sparkles
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>{t.circulars.analyzeImpact}</span>
                       </>
                     )}
@@ -291,18 +311,15 @@ export function CircularWatcher({
         aria-labelledby="custom-circular-heading"
         className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6"
       >
-        <h2
+        <h3
           id="custom-circular-heading"
           className="text-base leading-snug font-bold text-slate-900"
         >
           {t.circulars.customTitle}
-        </h2>
+        </h3>
 
         <div className="mt-3">
-          <label
-            htmlFor="custom-circular-textarea"
-            className="sr-only"
-          >
+          <label htmlFor="custom-circular-textarea" className="sr-only">
             {t.circulars.customTitle}
           </label>
           <textarea
@@ -372,7 +389,10 @@ export function CircularWatcher({
           role="alert"
           className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+          <AlertCircle
+            className="mt-0.5 h-4 w-4 shrink-0 text-rose-700"
+            aria-hidden="true"
+          />
           <div>
             <p className="font-semibold">{t.circulars.errorHeading}</p>
             <p className="mt-0.5 text-xs leading-relaxed">{apiError}</p>
@@ -382,250 +402,280 @@ export function CircularWatcher({
 
       {/* Triage Result Panel inside persistent aria-live container */}
       <div aria-live="polite">
-        {result && (() => {
-          const SourceIcon = sourceMeta[result.source].icon;
-          return (
-          <section
-            aria-labelledby="triage-result-heading"
-            className="rounded-2xl border border-indigo-200/90 bg-white p-5 shadow-sm sm:p-6"
-          >
-          <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="text-xs leading-snug font-semibold tracking-wide text-indigo-700 uppercase">
-                {t.circulars.resultTitle}
-              </p>
-              <h3
-                id="triage-result-heading"
-                className="mt-0.5 text-base leading-snug font-bold text-slate-900"
+        {result &&
+          (() => {
+            const SourceIcon = sourceMeta[result.source].icon;
+            return (
+              <section
+                aria-labelledby="triage-result-heading"
+                className="rounded-2xl border border-indigo-200/90 bg-white p-5 shadow-sm sm:p-6"
               >
-                {resultTitle}
-              </h3>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-              <span
-                className={`rounded-full border px-3 py-1 text-xs leading-snug font-bold ${impactStyles[result.impactLevel]}`}
-              >
-                {t.circulars.impactLevels[result.impactLevel]}
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs leading-snug font-semibold ${sourceMeta[result.source].className}`}
-              >
-                <SourceIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.circulars.sources[result.source]}</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Affected Rules mapped to readable names + applicability */}
-          <div className="mt-4">
-            <h4 className="text-xs leading-snug font-semibold tracking-wide text-slate-600 uppercase">
-              {t.circulars.affectedRulesLabel}
-            </h4>
-            {result.affectedRuleIds.length === 0 ? (
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                {t.circulars.noRulesMatched}
-              </p>
-            ) : (
-              <ul className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {result.affectedRuleIds.map((ruleId) => {
-                  const evaluated = evaluatedById.get(ruleId);
-                  if (!evaluated) return null;
-                  const { rule, applies: applicable } = evaluated;
-                  const localizedRule = getLocalizedRule(rule, language);
-                  return (
-                    <li
-                      key={rule.id}
-                      className={`flex flex-col gap-2 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between ${
-                        applicable
-                          ? "border-indigo-200 bg-indigo-50/50"
-                          : "border-slate-200 bg-slate-50"
-                      }`}
+                <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-xs leading-snug font-semibold tracking-wide text-indigo-700 uppercase">
+                      {t.circulars.resultTitle}
+                    </p>
+                    <h3
+                      id="triage-result-heading"
+                      className="mt-0.5 text-base leading-snug font-bold text-slate-900"
                     >
-                      <div className="min-w-0">
-                        <p className="text-xs leading-snug font-bold text-slate-900">
-                          {localizedRule.name}
-                        </p>
-                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
-                          {rule.legalBasis}
-                        </p>
-                      </div>
-                      <span
-                        className={`inline-flex w-fit shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] leading-snug font-semibold ${
-                          applicable
-                            ? "border-emerald-200 bg-emerald-100 text-emerald-900"
-                            : "border-slate-300/70 bg-slate-200/80 text-slate-700"
-                        }`}
-                      >
-                        {applicable && (
-                          <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        )}
-                        <span>
-                          {applicable
-                            ? t.circulars.applicableForWorkshop
-                            : t.circulars.exemptForWorkshop}
-                        </span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+                      {resultTitle}
+                    </h3>
+                  </div>
 
-          {/* Summary with inline EN / हिं / मरा quick-toggle */}
-          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/90 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs leading-snug font-semibold tracking-wide text-slate-700 uppercase">
-                {t.circulars.summaryTitle}
-              </h4>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-slate-600">
-                  {t.circulars.quickLangLabel}
-                </span>
-                <div
-                  role="group"
-                  aria-label={t.circulars.quickLangLabel}
-                  className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs"
-                >
-                  {LANGUAGE_OPTIONS.map((opt) => {
-                    const selected = activeSummaryLang === opt.code;
-                    return (
-                      <button
-                        key={opt.code}
-                        type="button"
-                        onClick={() => setSummaryLangOverride(opt.code)}
-                        aria-pressed={selected}
-                        className={`inline-flex min-h-11 items-center justify-center rounded-md px-3 py-1.5 text-xs leading-snug font-semibold transition sm:min-h-7 sm:px-2.5 sm:py-0.5 sm:text-[11px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
-                          selected
-                            ? "bg-indigo-600 text-white"
-                            : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                        }`}
-                      >
-                        {opt.shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-            <p
-              lang={activeSummaryLang}
-              className="mt-2.5 text-sm leading-relaxed text-slate-800"
-            >
-              {result.summary[activeSummaryLang]}
-            </p>
-          </div>
-
-          {/* 5-Point Shop-Floor Glass-Box Impact Brief */}
-          {impactBrief && (
-            <div className="mt-5 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 via-white to-slate-50/70 p-4 sm:p-5">
-              {/* 1. Workshop Fit Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <h4 className="text-xs leading-snug font-bold tracking-wide text-indigo-950 uppercase">
-                    {t.circulars.briefTitle}
-                  </h4>
-                </div>
-                <span
-                  className={`rounded-full border px-3 py-0.5 text-xs leading-snug font-bold ${
-                    impactBrief.applicabilityStatus === "direct-match"
-                      ? "border-emerald-200 bg-emerald-100 text-emerald-900"
-                      : impactBrief.applicabilityStatus === "threshold-watch"
-                        ? "border-amber-200 bg-amber-100 text-amber-900"
-                        : "border-slate-300 bg-slate-200/80 text-slate-800"
-                  }`}
-                >
-                  {t.circulars.briefFitLabel}:{" "}
-                  {t.circulars.briefFitStatuses[impactBrief.applicabilityStatus]}
-                </span>
-              </div>
-
-              <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
-                {/* 2. Profile Drivers */}
-                <div className="rounded-xl border border-indigo-100 bg-white p-3.5 shadow-2xs">
-                  <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-600 uppercase">
-                    <Users className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
-                    <span>{t.circulars.briefDriversLabel}</span>
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {impactBrief.profileDrivers.map((driver) => (
-                      <span
-                        key={driver.key}
-                        className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs leading-snug font-medium text-slate-800 tabular-nums"
-                      >
-                        <span className="text-slate-600">
-                          {t.circulars.briefDriverLabels[driver.key]}:
-                        </span>{" "}
-                        <span className="font-semibold text-slate-900">
-                          {formatDriverValue(driver)}
-                        </span>
-                      </span>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                    <span
+                      className={`rounded-full border px-3 py-1 text-xs leading-snug font-bold ${impactStyles[result.impactLevel]}`}
+                    >
+                      {t.circulars.impactLevels[result.impactLevel]}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs leading-snug font-semibold ${sourceMeta[result.source].className}`}
+                    >
+                      <SourceIcon
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{t.circulars.sources[result.source]}</span>
+                    </span>
                   </div>
                 </div>
 
-                {/* 3. Rule Breakdown */}
-                <div className="rounded-xl border border-indigo-100 bg-white p-3.5 shadow-2xs">
-                  <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-600 uppercase">
-                    <ListChecks className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
-                    <span>{t.circulars.briefBreakdownLabel}</span>
-                  </p>
-                  <p className="mt-2.5 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-800 tabular-nums">
-                    <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-800">
-                      {impactBrief.matchedApplicableCount}{" "}
-                      {t.circulars.briefApplicableUnit}
-                    </span>
-                    <span className="text-slate-500">/</span>
-                    <span className="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs text-slate-700">
-                      {impactBrief.matchedExemptCount}{" "}
-                      {t.circulars.briefExemptUnit}
-                    </span>
+                {/* Affected Rules mapped to readable names + applicability */}
+                <div className="mt-4">
+                  <h4 className="text-xs leading-snug font-semibold tracking-wide text-slate-600 uppercase">
+                    {t.circulars.affectedRulesLabel}
+                  </h4>
+                  {result.affectedRuleIds.length === 0 ? (
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {t.circulars.noRulesMatched}
+                    </p>
+                  ) : (
+                    <ul className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {result.affectedRuleIds.map((ruleId) => {
+                        const evaluated = evaluatedById.get(ruleId);
+                        if (!evaluated) return null;
+                        const { rule, applies: applicable } = evaluated;
+                        const localizedRule = getLocalizedRule(rule, language);
+                        return (
+                          <li
+                            key={rule.id}
+                            className={`flex flex-col gap-2 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between ${
+                              applicable
+                                ? "border-indigo-200 bg-indigo-50/50"
+                                : "border-slate-200 bg-slate-50"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs leading-snug font-bold text-slate-900">
+                                {localizedRule.name}
+                              </p>
+                              <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
+                                {rule.legalBasis}
+                              </p>
+                            </div>
+                            <span
+                              className={`inline-flex w-fit shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] leading-snug font-semibold ${
+                                applicable
+                                  ? "border-emerald-200 bg-emerald-100 text-emerald-900"
+                                  : "border-slate-300/70 bg-slate-200/80 text-slate-700"
+                              }`}
+                            >
+                              {applicable && (
+                                <CheckCircle2
+                                  className="h-3 w-3 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span>
+                                {applicable
+                                  ? t.circulars.applicableForWorkshop
+                                  : t.circulars.exemptForWorkshop}
+                              </span>
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Summary with inline EN / हिं / मरा quick-toggle */}
+                <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/90 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-xs leading-snug font-semibold tracking-wide text-slate-700 uppercase">
+                      {t.circulars.summaryTitle}
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-medium text-slate-600">
+                        {t.circulars.quickLangLabel}
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={t.circulars.quickLangLabel}
+                        className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs"
+                      >
+                        {LANGUAGE_OPTIONS.map((opt) => {
+                          const selected = activeSummaryLang === opt.code;
+                          return (
+                            <button
+                              key={opt.code}
+                              type="button"
+                              onClick={() => setSummaryLangOverride(opt.code)}
+                              aria-pressed={selected}
+                              className={`inline-flex min-h-11 items-center justify-center rounded-md px-3 py-1.5 text-xs leading-snug font-semibold transition sm:min-h-7 sm:px-2.5 sm:py-0.5 sm:text-[11px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
+                                selected
+                                  ? "bg-indigo-600 text-white"
+                                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                              }`}
+                            >
+                              {opt.shortLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                  <p
+                    lang={activeSummaryLang}
+                    className="mt-2.5 text-sm leading-relaxed text-slate-800"
+                  >
+                    {result.summary[activeSummaryLang]}
                   </p>
                 </div>
 
-                {/* 4. First Concrete Step (Highlighted Callout) */}
-                <div className="rounded-xl border border-indigo-200 border-l-4 border-l-indigo-600 bg-indigo-50/70 p-3.5 shadow-2xs md:col-span-2">
-                  <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-indigo-900 uppercase">
-                    <Compass className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
-                    <span>{t.circulars.briefFirstStepLabel}</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed font-medium text-slate-800">
-                    {t.circulars.briefFirstSteps[impactBrief.firstStepKey]}
-                  </p>
-                </div>
+                {/* 5-Point Shop-Floor Glass-Box Impact Brief */}
+                {impactBrief && (
+                  <div className="mt-5 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 via-white to-slate-50/70 p-4 sm:p-5">
+                    {/* 1. Workshop Fit Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+                          <ShieldCheck
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <h4 className="text-xs leading-snug font-bold tracking-wide text-indigo-950 uppercase">
+                          {t.circulars.briefTitle}
+                        </h4>
+                      </div>
+                      <span
+                        className={`rounded-full border px-3 py-0.5 text-xs leading-snug font-bold ${
+                          impactBrief.applicabilityStatus === "direct-match"
+                            ? "border-emerald-200 bg-emerald-100 text-emerald-900"
+                            : impactBrief.applicabilityStatus ===
+                                "threshold-watch"
+                              ? "border-amber-200 bg-amber-100 text-amber-900"
+                              : "border-slate-300 bg-slate-200/80 text-slate-800"
+                        }`}
+                      >
+                        {t.circulars.briefFitLabel}:{" "}
+                        {
+                          t.circulars.briefFitStatuses[
+                            impactBrief.applicabilityStatus
+                          ]
+                        }
+                      </span>
+                    </div>
 
-                {/* 5. Verification & CA Note */}
-                <div
-                  className={`rounded-xl border p-3.5 shadow-2xs md:col-span-2 ${
-                    impactBrief.caReviewNeeded
-                      ? "border-amber-200 bg-amber-50/75"
-                      : "border-emerald-200 bg-emerald-50/60"
-                  }`}
-                >
-                  <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-700 uppercase">
-                    {impactBrief.caReviewNeeded ? (
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-800" aria-hidden="true" />
-                    ) : (
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
-                    )}
-                    <span>{t.circulars.briefCaLabel}</span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
-                    {impactBrief.caReviewNeeded
-                      ? t.circulars.briefCaRecommended
-                      : t.circulars.briefCaOptional}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </section>
-          );
-        })()}
+                    <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
+                      {/* 2. Profile Drivers */}
+                      <div className="rounded-xl border border-indigo-100 bg-white p-3.5 shadow-2xs">
+                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-600 uppercase">
+                          <Users
+                            className="h-3.5 w-3.5 shrink-0 text-indigo-600"
+                            aria-hidden="true"
+                          />
+                          <span>{t.circulars.briefDriversLabel}</span>
+                        </p>
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {impactBrief.profileDrivers.map((driver) => (
+                            <span
+                              key={driver.key}
+                              className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs leading-snug font-medium text-slate-800 tabular-nums"
+                            >
+                              <span className="text-slate-600">
+                                {t.circulars.briefDriverLabels[driver.key]}:
+                              </span>{" "}
+                              <span className="font-semibold text-slate-900">
+                                {formatDriverValue(driver)}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 3. Rule Breakdown */}
+                      <div className="rounded-xl border border-indigo-100 bg-white p-3.5 shadow-2xs">
+                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-600 uppercase">
+                          <ListChecks
+                            className="h-3.5 w-3.5 shrink-0 text-indigo-600"
+                            aria-hidden="true"
+                          />
+                          <span>{t.circulars.briefBreakdownLabel}</span>
+                        </p>
+                        <p className="mt-2.5 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-800 tabular-nums">
+                          <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs text-emerald-800">
+                            {impactBrief.matchedApplicableCount}{" "}
+                            {t.circulars.briefApplicableUnit}
+                          </span>
+                          <span className="text-slate-500">/</span>
+                          <span className="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs text-slate-700">
+                            {impactBrief.matchedExemptCount}{" "}
+                            {t.circulars.briefExemptUnit}
+                          </span>
+                        </p>
+                      </div>
+
+                      {/* 4. First Concrete Step (Highlighted Callout) */}
+                      <div className="rounded-xl border border-indigo-200 border-l-4 border-l-indigo-600 bg-indigo-50/70 p-3.5 shadow-2xs md:col-span-2">
+                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-indigo-900 uppercase">
+                          <Compass
+                            className="h-3.5 w-3.5 shrink-0 text-indigo-700"
+                            aria-hidden="true"
+                          />
+                          <span>{t.circulars.briefFirstStepLabel}</span>
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed font-medium text-slate-800">
+                          {t.circulars.briefFirstSteps[impactBrief.firstStepKey]}
+                        </p>
+                      </div>
+
+                      {/* 5. Verification & CA Note */}
+                      <div
+                        className={`rounded-xl border p-3.5 shadow-2xs md:col-span-2 ${
+                          impactBrief.caReviewNeeded
+                            ? "border-amber-200 bg-amber-50/75"
+                            : "border-emerald-200 bg-emerald-50/60"
+                        }`}
+                      >
+                        <p className="flex items-center gap-1.5 text-[11px] leading-snug font-bold tracking-wide text-slate-700 uppercase">
+                          {impactBrief.caReviewNeeded ? (
+                            <AlertTriangle
+                              className="h-3.5 w-3.5 shrink-0 text-amber-800"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <CheckCircle2
+                              className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>{t.circulars.briefCaLabel}</span>
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
+                          {impactBrief.caReviewNeeded
+                            ? t.circulars.briefCaRecommended
+                            : t.circulars.briefCaOptional}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
+            );
+          })()}
       </div>
     </div>
   );

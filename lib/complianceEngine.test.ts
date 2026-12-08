@@ -227,6 +227,58 @@ describe("evaluateCompliance & simulateGrowthDiff", () => {
       (e) => e.rule.id === "osh-factory-licence"
     );
     expect(factoryExempt?.distanceNote).toContain("20 workers");
+
+    // Boundary 9 workers -> singular "1 more worker triggers this", and 40L -> "any increase above Rs. 40L"
+    const nineWorkersEval = evaluateCompliance(
+      makeProfile({ workers: 9, annualTurnoverLakhs: 40, usesPower: false }),
+      {}
+    );
+    expect(
+      nineWorkersEval.exempt.find((e) => e.rule.id === "osh-establishment-reg")
+        ?.distanceNote
+    ).toContain("1 more worker triggers this");
+    expect(
+      nineWorkersEval.exempt.find((e) => e.rule.id === "gst-registration")
+        ?.distanceNote
+    ).toContain("any increase above Rs. 40L triggers this");
+
+    // Non-power 40+ applicable & POSH with 0 female workers & turnover gte custom rule
+    const gteRule = {
+      ...getRule("gst-registration"),
+      id: "custom-gte-turnover",
+      trigger: { metric: "turnoverLakhs" as const, min: 50, operator: "gte" as const },
+    };
+    const nonPower40Eval = evaluateCompliance(
+      makeProfile({
+        workers: 40,
+        femaleWorkers: 0,
+        usesPower: false,
+        annualTurnoverLakhs: 40,
+      }),
+      {},
+      [...COMPLIANCE_RULES, gteRule]
+    );
+    expect(
+      nonPower40Eval.applicable.find((a) => a.rule.id === "osh-factory-licence")
+        ?.distanceNote
+    ).toContain("(no power)");
+    expect(
+      nonPower40Eval.applicable.find((a) => a.rule.id === "posh-internal-committee")
+        ?.distanceNote
+    ).toBe("Applies (40 workers >= 10)");
+    expect(
+      nonPower40Eval.exempt.find((e) => e.rule.id === "custom-gte-turnover")
+        ?.distanceNote
+    ).toContain("Rs. 10L more triggers this");
+
+    const gteApplicable = evaluateCompliance(
+      makeProfile({ annualTurnoverLakhs: 60 }),
+      {},
+      [gteRule]
+    );
+    expect(gteApplicable.applicable[0].distanceNote).toBe(
+      "Applies (turnover Rs. 60L >= Rs. 50L)"
+    );
   });
 
   it("returns 0 riskScore when no rules apply", () => {
@@ -323,6 +375,30 @@ describe("getUpcomingDeadlines", () => {
     expect(
       getIstReferenceDate(new Date("2026-12-07T20:00:00Z")).toISOString()
     ).toBe("2026-12-08T00:00:00.000Z");
+
+    // Invalid Date falls back safely without throwing
+    expect(
+      Number.isNaN(getIstReferenceDate(new Date("invalid")).getTime())
+    ).toBe(false);
+  });
+
+  it("handles invalid dates, negative daysAhead, empty/invalid months, and day clamping", () => {
+    expect(getUpcomingDeadlines(COMPLIANCE_RULES, new Date("invalid"), 30)).toEqual([]);
+    expect(
+      getUpcomingDeadlines(COMPLIANCE_RULES, new Date("2026-12-07T00:00:00Z"), -1)
+    ).toEqual([]);
+
+    const edgeRules = [
+      { ...getRule("code-on-wages"), id: "empty-months", deadline: { dueDay: 10, dueMonths: [] } },
+      { ...getRule("code-on-wages"), id: "invalid-month-clamp", deadline: { dueDay: 31, dueMonths: [0, 2, 13] } },
+    ];
+    const clamped = getUpcomingDeadlines(
+      edgeRules,
+      new Date("2026-02-01T00:00:00Z"),
+      30
+    );
+    expect(clamped).toHaveLength(1);
+    expect(clamped[0].nextDueDate).toBe("2026-02-28");
   });
 });
 
@@ -351,10 +427,64 @@ describe("validators", () => {
         pollutionCategory: "black" as unknown as BusinessProfile["pollutionCategory"],
       }).ok
     ).toBe(false);
+
+    // Non-object & non-string / out-of-range fields
+    expect(validateProfile(null)).toEqual({
+      ok: false,
+      errors: ["Profile must be a valid object."],
+    });
+    expect(validateProfile([])).toEqual({
+      ok: false,
+      errors: ["Profile must be a valid object."],
+    });
+
+    const malformedFields = validateProfile({
+      name: 123,
+      location: "",
+      sector: 42,
+      workers: 5,
+      contractWorkers: -2,
+      femaleWorkers: -1,
+      usesPower: "yes",
+      isHazardous: "no",
+      annualTurnoverLakhs: 10,
+      pollutionCategory: "white",
+      proprietorName: 123,
+      udyamNumber: false,
+      alertContact: {},
+    });
+    expect(malformedFields.ok).toBe(false);
+    if (!malformedFields.ok) {
+      expect(malformedFields.errors).toContain(
+        "Factory/workshop name must be a string."
+      );
+      expect(malformedFields.errors).toContain(
+        "Location must be between 1 and 120 characters."
+      );
+      expect(malformedFields.errors).toContain("Sector must be a string.");
+      expect(malformedFields.errors).toContain("usesPower must be a boolean.");
+      expect(malformedFields.errors).toContain("isHazardous must be a boolean.");
+      expect(malformedFields.errors).toContain(
+        "Proprietor name must be a string."
+      );
+      expect(malformedFields.errors).toContain(
+        "Udyam / LIN number must be a string."
+      );
+      expect(malformedFields.errors).toContain("Alert contact must be a string.");
+    }
+
+    expect(
+      validateProfile({
+        ...makeProfile(),
+        location: 123 as unknown as string,
+        sector: "   ",
+      }).ok
+    ).toBe(false);
   });
 
   it("sanitizes text and validates circular text length", () => {
     expect(sanitizeText("  hello\u0000world  ", 10)).toBe("helloworld");
+    expect(sanitizeText("hello", 0)).toBe("");
     expect(validateCircularText("").ok).toBe(false);
     expect(validateCircularText("   ").ok).toBe(false);
     expect(validateCircularText(123).ok).toBe(false);
@@ -499,5 +629,37 @@ describe("keywordTriage", () => {
       expect(res.impactLevel, `False positive on "${text}"`).toBe("none");
       expect(res.affectedRuleIds, `False positive on "${text}"`).toEqual([]);
     }
+  });
+
+  it("handles empty circular text and secondary keyword contexts across remaining rules", () => {
+    expect(keywordTriage("   ")).toMatchObject({
+      impactLevel: "none",
+      affectedRuleIds: [],
+      source: "keyword",
+    });
+
+    const sec67Creche = keywordTriage(
+      "Section 67 compliance reminder on child care under Social Security Code"
+    );
+    expect(sec67Creche.affectedRuleIds).toContain("creche-facility");
+
+    const oshLayout = keywordTriage(
+      "OSH Code safety officer and factory layout approval 20/40 thresholds"
+    );
+    expect(oshLayout.affectedRuleIds).toContain("osh-factory-licence");
+
+    const remainingRules = keywordTriage(
+      "Shram Suvidha LIN establishment registration, MLWF Form A-1, Profession Tax PTRC, GRC Industrial Relations Code, POSH SHe-Box, and Udyam TReDS"
+    );
+    expect(remainingRules.affectedRuleIds).toEqual(
+      expect.arrayContaining([
+        "osh-establishment-reg",
+        "maharashtra-labour-welfare-fund",
+        "maharashtra-profession-tax",
+        "grievance-redressal-committee",
+        "posh-internal-committee",
+        "udyam-msme-registration",
+      ])
+    );
   });
 });

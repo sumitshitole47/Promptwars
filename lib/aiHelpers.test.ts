@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   classifyAiError,
   extractJson,
   generateWith503Retry,
+  getAiClient,
+  parseJsonBodyWithLimit,
   validateDraftOutput,
   validateTriageOutput,
   wrapUntrusted,
@@ -28,11 +30,76 @@ describe("extractJson", () => {
     expect(extractJson('```\n{"a":1}\n```')).toEqual({ a: 1 });
   });
 
-  it("returns null on malformed or empty inputs", () => {
+  it("returns null on malformed, non-string, or empty inputs", () => {
     expect(extractJson("")).toBeNull();
     expect(extractJson("   ")).toBeNull();
+    expect(extractJson("```json\n   \n```")).toBeNull();
+    expect(extractJson(null as unknown as string)).toBeNull();
     expect(extractJson("not json at all")).toBeNull();
     expect(extractJson("```json\n{invalid}\n```")).toBeNull();
+  });
+});
+
+describe("getAiClient & parseJsonBodyWithLimit", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("returns null when GEMINI_API_KEY is unset and a GoogleGenAI instance when configured", () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    expect(getAiClient()).toBeNull();
+
+    vi.stubEnv("GEMINI_API_KEY", "test-key-placeholder");
+    expect(getAiClient()).not.toBeNull();
+  });
+
+  it("enforces byte limits, valid JSON object shape, and unreadable body handling", async () => {
+    const contentLengthOversized = new Request("http://localhost/api/test", {
+      method: "POST",
+      headers: { "content-length": String(25 * 1024) },
+      body: "{}",
+    });
+    await expect(
+      parseJsonBodyWithLimit(contentLengthOversized)
+    ).resolves.toMatchObject({ ok: false, status: 413 });
+
+    const multibyteOversized = new Request("http://localhost/api/test", {
+      method: "POST",
+      body: "अ".repeat(8000),
+    });
+    await expect(
+      parseJsonBodyWithLimit(multibyteOversized)
+    ).resolves.toMatchObject({ ok: false, status: 413 });
+
+    const emptyReq = new Request("http://localhost/api/test", {
+      method: "POST",
+      body: "   ",
+    });
+    await expect(parseJsonBodyWithLimit(emptyReq)).resolves.toMatchObject({
+      ok: false,
+      status: 400,
+    });
+
+    const arrayReq = new Request("http://localhost/api/test", {
+      method: "POST",
+      body: "[1, 2, 3]",
+    });
+    await expect(parseJsonBodyWithLimit(arrayReq)).resolves.toMatchObject({
+      ok: false,
+      status: 400,
+      error: "Request body must be a JSON object.",
+    });
+
+    const failingTextReq = {
+      headers: new Headers(),
+      text: async () => {
+        throw new Error("stream read failed");
+      },
+    } as unknown as Request;
+    await expect(parseJsonBodyWithLimit(failingTextReq)).resolves.toMatchObject({
+      ok: false,
+      status: 400,
+    });
   });
 });
 
@@ -50,14 +117,18 @@ describe("wrapUntrusted", () => {
       .replace(/\n<\/UNTRUSTED_CIRCULAR_TEXT>$/, "");
     expect(inner.toLowerCase()).not.toContain("</untrusted_circular_text>");
     expect(inner).toContain("Hello");
+
+    const defaultTag = wrapUntrusted("   ", "Safe payload");
+    expect(defaultTag).toBe("<UNTRUSTED_DATA>\nSafe payload\n</UNTRUSTED_DATA>");
   });
 });
 
 describe("classifyAiError", () => {
-  it("classifies rate-limit, auth, timeout, and unknown errors safely", () => {
+  it("classifies rate-limit, auth, timeout, overloaded, nested causes, and unknown errors safely", () => {
     expect(classifyAiError({ status: 429, message: "Too Many Requests" })).toBe(
       "rate-limit"
     );
+    expect(classifyAiError({ statusCode: 429 })).toBe("rate-limit");
     expect(
       classifyAiError(new Error("429 RESOURCE_EXHAUSTED quota exceeded"))
     ).toBe("rate-limit");
@@ -71,19 +142,30 @@ describe("classifyAiError", () => {
     const abortErr = new Error("The operation was aborted");
     abortErr.name = "AbortError";
     expect(classifyAiError(abortErr)).toBe("timeout");
-    expect(classifyAiError(new Error("Request timed out after 20s"))).toBe(
+    expect(classifyAiError({ status: 504 })).toBe("timeout");
+    expect(classifyAiError({ code: "ETIMEDOUT" })).toBe("timeout");
+    expect(classifyAiError(new Error("Request timed out after 12s"))).toBe(
       "timeout"
     );
 
-    expect(classifyAiError(new Error("Unexpected upstream glitch"))).toBe(
-      "unknown"
-    );
     expect(classifyAiError({ status: 503, message: "Service Unavailable" })).toBe(
       "overloaded"
     );
     expect(
       classifyAiError(new Error("503 UNAVAILABLE model overloaded"))
     ).toBe("overloaded");
+
+    expect(
+      classifyAiError({ cause: { error: { code: "RESOURCE_EXHAUSTED" } } })
+    ).toBe("rate-limit");
+    expect(
+      classifyAiError({
+        cause: { cause: { cause: { cause: { status: 429 } } } },
+      })
+    ).toBe("unknown");
+    expect(classifyAiError(new Error("Unexpected upstream glitch"))).toBe(
+      "unknown"
+    );
     expect(classifyAiError(null)).toBe("unknown");
   });
 });
@@ -109,7 +191,7 @@ describe("generateWith503Retry", () => {
     }
   });
 
-  it("retries at most once on repeated 503 and does not retry non-503 errors", async () => {
+  it("retries once at 700ms on consecutive 503s, throws/classifies as overloaded, and does not retry non-503 errors", async () => {
     vi.useFakeTimers();
     try {
       let overloadedCalls = 0;
@@ -117,13 +199,13 @@ describe("generateWith503Retry", () => {
         overloadedCalls += 1;
         throw { status: 503, message: "UNAVAILABLE" };
       });
-      const overloadedExpect = expect(overloadedPromise).rejects.toMatchObject({
-        status: 503,
-      });
+      const caughtPromise = overloadedPromise.catch((err: unknown) => err);
 
       await vi.advanceTimersByTimeAsync(700);
-      await overloadedExpect;
+      const caughtErr = await caughtPromise;
       expect(overloadedCalls).toBe(2);
+      expect(caughtErr).toMatchObject({ status: 503 });
+      expect(classifyAiError(caughtErr)).toBe("overloaded");
 
       let authCalls = 0;
       await expect(
@@ -196,13 +278,48 @@ describe("validateTriageOutput", () => {
     expect(lowResult?.impactLevel).toBe("none");
   });
 
-  it("rejects invalid impactLevel, non-array affectedRuleIds, or missing language", () => {
+  it("rejects non-object payloads, non-string impactLevel, non-array affectedRuleIds, or invalid summary", () => {
+    expect(validateTriageOutput(null, knownRuleIds)).toBeNull();
+    expect(validateTriageOutput([], knownRuleIds)).toBeNull();
+    expect(
+      validateTriageOutput(
+        {
+          impactLevel: 99,
+          affectedRuleIds: [],
+          summary: { en: "a", hi: "b", mr: "c" },
+        },
+        knownRuleIds
+      )
+    ).toBeNull();
+
     expect(
       validateTriageOutput(
         {
           impactLevel: "critical",
           affectedRuleIds: [],
           summary: { en: "a", hi: "b", mr: "c" },
+        },
+        knownRuleIds
+      )
+    ).toBeNull();
+
+    expect(
+      validateTriageOutput(
+        {
+          impactLevel: "medium",
+          affectedRuleIds: [],
+          summary: null,
+        },
+        knownRuleIds
+      )
+    ).toBeNull();
+
+    expect(
+      validateTriageOutput(
+        {
+          impactLevel: "medium",
+          affectedRuleIds: [],
+          summary: { en: 123, hi: "b", mr: "c" },
         },
         knownRuleIds
       )
@@ -246,6 +363,21 @@ describe("validateDraftOutput", () => {
     expect(result?.documentText).toHaveLength(6000);
     expect(result?.missingFields).toHaveLength(20);
     expect(result?.missingFields[0]).toHaveLength(100);
+
+    // Omitted missingFields defaults to [], and non-string/blank/duplicate items are filtered
+    expect(validateDraftOutput({ documentText: "Valid draft" })).toEqual({
+      documentText: "Valid draft",
+      missingFields: [],
+    });
+    expect(
+      validateDraftOutput({
+        documentText: "Valid draft",
+        missingFields: [123, "   ", "PAN", "PAN", "GSTIN"],
+      })
+    ).toEqual({
+      documentText: "Valid draft",
+      missingFields: ["PAN", "GSTIN"],
+    });
   });
 
   it("rejects empty or non-string documentText and invalid missingFields", () => {
@@ -301,5 +433,35 @@ describe("buildFallbackDraft", () => {
     );
     expect(draft.missingFields).not.toContain("UDYAM-MH-XX-XXXXXXX");
     expect(draft.missingFields).toContain("Business PAN");
+  });
+
+  it("handles unknown rule IDs and non-power/hazardous variants cleanly", () => {
+    const nonPowerHazardous = {
+      ...WORKSHOP_PRESETS[0].profile,
+      usesPower: false,
+      isHazardous: true,
+    };
+    const unknownRule = {
+      ...COMPLIANCE_RULES[0],
+      id: "custom-unknown-rule",
+    };
+
+    const genericDraft = buildFallbackDraft(unknownRule, nonPowerHazardous, "en");
+    expect(genericDraft.documentText).toContain("Non-power");
+    expect(genericDraft.documentText).toContain("Hazardous process");
+    expect(genericDraft.documentText).toContain(unknownRule.legalBasis);
+
+    const esicRule = COMPLIANCE_RULES.find((r) => r.id === "esic-registration");
+    const factoryRule = COMPLIANCE_RULES.find(
+      (r) => r.id === "osh-factory-licence"
+    );
+    if (!esicRule || !factoryRule) throw new Error("Missing expected rules");
+
+    expect(buildFallbackDraft(esicRule, nonPowerHazardous, "en").documentText).toContain(
+      "Hazardous process (applicable from 1+ worker)"
+    );
+    expect(
+      buildFallbackDraft(factoryRule, nonPowerHazardous, "en").documentText
+    ).toContain("Without Power — 40+ threshold");
   });
 });

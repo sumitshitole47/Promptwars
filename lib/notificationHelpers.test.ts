@@ -5,6 +5,7 @@ import {
   computeOwnerAlerts,
   DEFAULT_NOTIFICATION_PREFS,
   generateComplianceIcs,
+  resolveAlertRuleName,
 } from "@/lib/notificationHelpers";
 import { WORKSHOP_PRESETS } from "@/lib/rulesData";
 import type {
@@ -178,6 +179,21 @@ describe("computeOwnerAlerts", () => {
       refDate
     );
     expect(disabledCirculars).toEqual([]);
+
+    const dismissedHighCircular = computeOwnerAlerts(
+      PRESET_A,
+      evaluatedRules,
+      circularInputs,
+      {
+        ...DEFAULT_NOTIFICATION_PREFS,
+        enableDeadlines: false,
+        dismissedIds: ["circular:circ-high"],
+      },
+      refDate
+    );
+    expect(dismissedHighCircular.map((a) => a.id)).toEqual([
+      "circular:circ-medium",
+    ]);
   });
 
   it("drops stale circular alerts whose matchedApplicableRuleIds are exempt in the active workshop", () => {
@@ -256,6 +272,18 @@ describe("generateComplianceIcs", () => {
     expect(ics).toContain("BEGIN:VCALENDAR");
     expect(ics).toContain("END:VCALENDAR");
     expect(ics).not.toContain("BEGIN:VEVENT");
+
+    // Non-ASCII / punctuation-only workshop name falls back to safe "workshop" UID token
+    const symbolicProfile: BusinessProfile = {
+      ...PRESET_A,
+      name: "---",
+    };
+    const symbolicIcs = generateComplianceIcs(
+      symbolicProfile,
+      [...evaluation.applicable, ...evaluation.exempt],
+      new Date("2026-12-01T10:30:00Z")
+    );
+    expect(symbolicIcs).toContain("-workshop@niyamsetu.ai");
   });
 });
 
@@ -306,5 +334,48 @@ describe("buildAlertDigestPreview", () => {
       expect(emptyDigest).toContain(PRESET_A.name);
       expect(emptyDigest).toContain("WhatsApp/Email");
     }
+
+    // Cover due-today (daysUntilDue === 0) and resolveAlertRuleName fallback
+    const dueTodayAlerts = computeOwnerAlerts(
+      PRESET_A,
+      evaluatedRules,
+      [],
+      DEFAULT_NOTIFICATION_PREFS,
+      new Date("2026-12-07T00:00:00Z")
+    );
+    expect(dueTodayAlerts.some((a) => a.daysUntilDue === 0)).toBe(true);
+    for (const lang of languages) {
+      const todayDigest = buildAlertDigestPreview(
+        PRESET_A,
+        dueTodayAlerts,
+        lang
+      );
+      expect(todayDigest.length).toBeGreaterThan(50);
+    }
+
+    expect(
+      resolveAlertRuleName(
+        {
+          id: "overdue:custom",
+          kind: "overdue",
+          severity: "critical",
+          ruleId: "unknown-rule",
+          ruleName: "Fallback Rule Name",
+          titleKey: "overdue",
+        },
+        "en"
+      )
+    ).toBe("Fallback Rule Name");
+    expect(
+      resolveAlertRuleName(
+        {
+          id: "overdue:bare",
+          kind: "overdue",
+          severity: "critical",
+          titleKey: "overdue",
+        },
+        "en"
+      )
+    ).toBe("");
   });
 });
