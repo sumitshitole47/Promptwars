@@ -270,3 +270,4 @@ Verified against [`package.json`](package.json):
 - **Uncompressed Client Static Output (`.next/static`):** `862.9 KB` JS (`883,559` bytes across `16` chunks), `52.8 KB` CSS (`54,025` bytes), `143 KB` WOFF2 fonts (`146,464` bytes).
 - **Repository Footprint:** Tracked files + `.git` directory remains well under the `10 MB` hackathon limit.
 - **Quality Gate:** `npm run check` (`tsc --noEmit` + `eslint` + `vitest run`), `npm run coverage`, `npm run build`, and `npm run smoke` all pass with zero errors.
+- **Lighthouse (live, mobile and desktop, 2026-12-08):** Performance 100, Accessibility 100, Best Practices 100, SEO 100.

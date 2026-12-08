@@ -4,13 +4,14 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  ...(process.env.VERCEL
-    ? {}
-    : {
+  // Local Windows workaround for Turbopack worker-thread plugin runtime
+  ...(process.platform === "win32" && !process.env.VERCEL
+    ? {
         experimental: {
           turbopackPluginRuntimeStrategy: "forceWorkerThreads" as const,
         },
-      }),
+      }
+    : {}),
   turbopack: {
     rules: {
       "*.css": {
