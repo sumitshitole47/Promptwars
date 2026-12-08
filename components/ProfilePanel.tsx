@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowDown,
   Building2,
   CheckCircle2,
   ChevronDown,
@@ -35,6 +36,7 @@ interface ProfilePanelProps {
   onProfileChange: (nextProfile: BusinessProfile) => void;
   onSelectPreset: (preset: WorkshopPreset) => void;
   onResetDemo: () => void;
+  onApplyAndViewDashboard?: () => void;
 }
 
 interface ProfileFormDraft {
@@ -116,6 +118,7 @@ export function ProfilePanel({
   onProfileChange,
   onSelectPreset,
   onResetDemo,
+  onApplyAndViewDashboard,
 }: ProfilePanelProps) {
   const t = TRANSLATIONS[language];
   const [isExpanded, setIsExpanded] = useState(false);
@@ -160,7 +163,7 @@ export function ProfilePanel({
     if (result.ok) {
       const cleanProprietor = sanitizeText(nextDraft.proprietorName, 100);
       const cleanUdyam = sanitizeText(nextDraft.udyamNumber, 40);
-      const cleanContact = sanitizeText(nextDraft.alertContact, 120);
+      const cleanContact = sanitizeText(nextDraft.alertContact, 100);
       const nextProfile: BusinessProfile = {
         ...result.value,
         ...(cleanProprietor ? { proprietorName: cleanProprietor } : {}),
@@ -221,6 +224,21 @@ export function ProfilePanel({
     setIsCustomMode(false);
     setLastPreset(WORKSHOP_PRESETS[0]);
     onResetDemo();
+  }
+
+  function handleApplyAndView() {
+    if (validationErrors.length > 0) {
+      return;
+    }
+    setIsExpanded(false);
+    if (onApplyAndViewDashboard) {
+      onApplyAndViewDashboard();
+    } else {
+      document.getElementById("workspace-tabs")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
   }
 
   const pollutionOptions: PollutionCategory[] = [
@@ -833,7 +851,7 @@ export function ProfilePanel({
                     name="alertContact"
                     type="text"
                     value={draft.alertContact}
-                    maxLength={120}
+                    maxLength={100}
                     autoComplete="email"
                     aria-describedby="profile-alert-contact-hint"
                     onChange={(e) =>
@@ -900,6 +918,18 @@ export function ProfilePanel({
                 </div>
               </div>
             </fieldset>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 pt-3">
+            <button
+              type="button"
+              onClick={handleApplyAndView}
+              disabled={validationErrors.length > 0}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs leading-snug font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
+            >
+              <span>{t.profile.applyAndViewDashboard}</span>
+              <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
           </div>
         </div>
       )}

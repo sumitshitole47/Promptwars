@@ -4,9 +4,14 @@ import type { SupportedLanguage, TriageResult } from "@/types/compliance";
 
 // Server-only module: never import from "use client" components.
 export const MODEL_NAME =
-  process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
+  process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
-export type AiErrorCategory = "rate-limit" | "auth" | "timeout" | "unknown";
+export type AiErrorCategory =
+  | "rate-limit"
+  | "overloaded"
+  | "auth"
+  | "timeout"
+  | "unknown";
 
 const ALLOWED_IMPACT_LEVELS = new Set<TriageResult["impactLevel"]>([
   "high",
@@ -26,13 +31,17 @@ export async function parseJsonBodyWithLimit(
   maxBytes = DEFAULT_MAX_BODY_BYTES
 ): Promise<
   | { ok: true; data: Record<string, unknown> }
-  | { ok: false; error: string }
+  | { ok: false; error: string; status: 400 | 413 }
 > {
   const contentLengthHeader = request.headers.get("content-length");
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader);
     if (Number.isFinite(contentLength) && contentLength > maxBytes) {
-      return { ok: false, error: "Request body exceeds 20 KB limit." };
+      return {
+        ok: false,
+        error: "Request body exceeds 20 KB limit.",
+        status: 413,
+      };
     }
   }
 
@@ -40,26 +49,34 @@ export async function parseJsonBodyWithLimit(
   try {
     rawBody = await request.text();
   } catch {
-    return { ok: false, error: "Unable to read request body." };
+    return { ok: false, error: "Unable to read request body.", status: 400 };
   }
 
   if (Buffer.byteLength(rawBody, "utf8") > maxBytes) {
-    return { ok: false, error: "Request body exceeds 20 KB limit." };
+    return {
+      ok: false,
+      error: "Request body exceeds 20 KB limit.",
+      status: 413,
+    };
   }
 
   if (!rawBody.trim()) {
-    return { ok: false, error: "Request body cannot be empty." };
+    return { ok: false, error: "Request body cannot be empty.", status: 400 };
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawBody);
   } catch {
-    return { ok: false, error: "Invalid JSON request body." };
+    return { ok: false, error: "Invalid JSON request body.", status: 400 };
   }
 
   if (!isPlainObject(parsed)) {
-    return { ok: false, error: "Request body must be a JSON object." };
+    return {
+      ok: false,
+      error: "Request body must be a JSON object.",
+      status: 400,
+    };
   }
 
   return { ok: true, data: parsed };
@@ -208,7 +225,32 @@ export function classifyAiError(err: unknown): AiErrorCategory {
     return "timeout";
   }
 
+  if (
+    statuses.includes(503) ||
+    combinedMsg.includes("503") ||
+    combinedMsg.includes("UNAVAILABLE") ||
+    combinedMsg.includes("OVERLOADED") ||
+    combinedCodes.includes("UNAVAILABLE")
+  ) {
+    return "overloaded";
+  }
+
   return "unknown";
+}
+
+export async function generateWith503Retry<T>(
+  runAttempt: () => Promise<T>,
+  retryDelayMs = 700
+): Promise<T> {
+  try {
+    return await runAttempt();
+  } catch (err) {
+    if (classifyAiError(err) !== "overloaded") {
+      throw err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    return await runAttempt();
+  }
 }
 
 export function validateTriageOutput(

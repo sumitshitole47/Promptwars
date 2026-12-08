@@ -12,14 +12,17 @@ import { GrowthSimulator } from "@/components/GrowthSimulator";
 import { Header } from "@/components/Header";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { ProfilePanel } from "@/components/ProfilePanel";
-import { evaluateCompliance } from "@/lib/complianceEngine";
+import {
+  evaluateCompliance,
+  getIstReferenceDate,
+} from "@/lib/complianceEngine";
 import { getLocalizedSampleCircular, TRANSLATIONS } from "@/lib/i18n";
 import {
   computeOwnerAlerts,
   DEFAULT_NOTIFICATION_PREFS,
 } from "@/lib/notificationHelpers";
 import { SAMPLE_CIRCULARS, WORKSHOP_PRESETS } from "@/lib/rulesData";
-import { sanitizeText, validateProfile } from "@/lib/validators";
+import { validateProfile } from "@/lib/validators";
 import type {
   BusinessProfile,
   CircularAlertInput,
@@ -79,35 +82,6 @@ function sanitizeStatusMap(raw: unknown): Record<string, ComplianceStatus> {
   return clean;
 }
 
-function attachOptionalProfileFields(
-  base: BusinessProfile,
-  rawProfile: unknown
-): BusinessProfile {
-  if (typeof rawProfile !== "object" || rawProfile === null) {
-    return base;
-  }
-  const raw = rawProfile as Record<string, unknown>;
-  const proprietorName =
-    typeof raw.proprietorName === "string"
-      ? sanitizeText(raw.proprietorName, 100)
-      : "";
-  const udyamNumber =
-    typeof raw.udyamNumber === "string"
-      ? sanitizeText(raw.udyamNumber, 40)
-      : "";
-  const alertContact =
-    typeof raw.alertContact === "string"
-      ? sanitizeText(raw.alertContact, 120)
-      : "";
-
-  return {
-    ...base,
-    ...(proprietorName ? { proprietorName } : {}),
-    ...(udyamNumber ? { udyamNumber } : {}),
-    ...(alertContact ? { alertContact } : {}),
-  };
-}
-
 function sanitizeNotificationPrefs(raw: unknown): NotificationPreferences {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return DEFAULT_NOTIFICATION_PREFS;
@@ -164,13 +138,14 @@ export function NiyamSetuApp() {
   >([]);
 
   const hasHydratedRef = useRef(false);
+  const workspaceTabsRef = useRef<HTMLDivElement | null>(null);
 
-  // Hydrate persisted state and reference date strictly on client mount
+  // Hydrate persisted state and IST reference date strictly on client mount
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
       if (!active) return;
-      setReferenceDate(new Date());
+      setReferenceDate(getIstReferenceDate(new Date()));
 
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -178,9 +153,7 @@ export function NiyamSetuApp() {
           const parsed = JSON.parse(raw) as Partial<PersistedState>;
           const profileCheck = validateProfile(parsed.profile);
           if (profileCheck.ok) {
-            setProfile(
-              attachOptionalProfileFields(profileCheck.value, parsed.profile)
-            );
+            setProfile(profileCheck.value);
           }
           if (parsed.statusMap !== undefined) {
             setStatusMap(sanitizeStatusMap(parsed.statusMap));
@@ -371,6 +344,16 @@ export function NiyamSetuApp() {
     }));
   }
 
+  function handleApplyAndViewDashboard() {
+    setActiveTab("dashboard");
+    window.requestAnimationFrame(() => {
+      workspaceTabsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }
+
   const tabs: Array<{
     id: ActiveTab;
     label: string;
@@ -411,10 +394,13 @@ export function NiyamSetuApp() {
             onProfileChange={setProfile}
             onSelectPreset={handleSelectPreset}
             onResetDemo={handleResetDemo}
+            onApplyAndViewDashboard={handleApplyAndViewDashboard}
           />
 
           {/* Workspace Tabs */}
           <div
+            id="workspace-tabs"
+            ref={workspaceTabsRef}
             role="tablist"
             aria-label={t.tabs.tablistAria}
             className="flex flex-wrap gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-sm"

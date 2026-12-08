@@ -250,6 +250,46 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
     verifyNote:
       "Needs check: verify exact MPCB colour category (White exempt vs Green/Orange/Red) and your consent validity expiry on the MPCB Ecogateway portal.",
   },
+  {
+    id: "osh-contract-labour-licence",
+    name: "OSH Code Contract Labour Licence",
+    category: "licence",
+    legalBasis: "OSH Code, 2020 (Chapter XI)",
+    replacesAct: "Contract Labour (Regulation & Abolition) Act, 1970",
+    plainExplanation:
+      "If your establishment engages 50 or more contract workers on any day in the preceding 12 months, contractor licensing and principal-employer welfare obligations apply.",
+    documentType:
+      "Contract Labour Principal Employer & Contractor Verification Checklist",
+    weight: 4,
+    trigger: { metric: "contractWorkers", min: 50 },
+    indicativePenaltyRs: 50000,
+    deadline: null,
+    verificationStatus: "needs-check",
+    sourceUrl:
+      "https://labour.maharashtra.gov.in/sites/default/files/2026-04/the-occupational-safety-health-and-working-conditions-code-2020.pdf",
+    lastVerified: null,
+    verifyNote:
+      "Needs check: confirm the 50+ contract-worker applicability threshold, 12-month lookback rule, and Maharashtra state licensing procedure with your CA.",
+  },
+  {
+    id: "creche-facility",
+    name: "Crèche Facility / Shared Crèche",
+    category: "labour",
+    legalBasis: "Code on Social Security, 2020 (Section 67)",
+    replacesAct: "Maternity Benefit Act, 1961 (Section 11A)",
+    plainExplanation:
+      "Establishments with 50 or more employees must provide a standalone or shared crèche facility within the prescribed distance (or a negotiated crèche allowance per Central Rules), with permitted nursing breaks.",
+    documentType: "Crèche Facility / Shared Crèche Arrangement Notice",
+    weight: 3,
+    trigger: { metric: "workers", min: 50 },
+    indicativePenaltyRs: 50000,
+    deadline: null,
+    verificationStatus: "verified",
+    sourceUrl: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2192795",
+    lastVerified: "2026-12-07",
+    verifyNote:
+      "Verified 50+ employee crèche requirement under Code on Social Security, 2020 (Section 67). Confirm Maharashtra state-rule distance norms and shared-facility wording with your CA.",
+  },
 ];
 
 export const WORKSHOP_PRESETS: WorkshopPreset[] = [

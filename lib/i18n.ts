@@ -40,6 +40,7 @@ export interface TranslationBundle {
     turnoverUnit: string;
     editButtonShow: string;
     editButtonHide: string;
+    applyAndViewDashboard: string;
     resetDemo: string;
     summaryPowerYes: string;
     summaryPowerNo: string;
@@ -84,12 +85,14 @@ export interface TranslationBundle {
     kpiApplicableLabel: string;
     kpiExemptLabel: string;
     totalRulesTracked: string;
+    pendingScoreHint: string;
     deadlinesTitle: string;
     deadlinesLoading: string;
     deadlinesEmpty: string;
     daysLeft: string;
     dueToday: string;
     dueOn: string;
+    dateUnverified: string;
     filterApplicabilityAria: string;
     filterCategoryAria: string;
     filterAll: string;
@@ -113,6 +116,7 @@ export interface TranslationBundle {
     actionPlanCopy: string;
     actionPlanCopied: string;
     actionPlanDownload: string;
+    shareWhatsApp: string;
     actionPlanOverdueTitle: string;
     actionPlanPendingTitle: string;
     actionPlanCompliantTitle: string;
@@ -274,6 +278,7 @@ export interface TranslationBundle {
     digestTitle: string;
     copyDigest: string;
     copied: string;
+    shareWhatsApp: string;
     digestPreviewDisclaimer: string;
   };
 }
@@ -308,6 +313,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       turnoverUnit: "L turnover",
       editButtonShow: "Edit Workshop Profile",
       editButtonHide: "Hide Profile Form",
+      applyAndViewDashboard: "Apply & View Compliance Dashboard",
       resetDemo: "Reset Demo Data",
       summaryPowerYes: "Power-operated",
       summaryPowerNo: "Non-power",
@@ -370,6 +376,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       kpiApplicableLabel: "Applicable",
       kpiExemptLabel: "Exempt",
       totalRulesTracked: "Maharashtra MSME statutory rules tracked",
+      pendingScoreHint:
+        "All rules start as Pending — update each rule's status to calculate your actual risk score.",
       deadlinesTitle: "Upcoming Deadlines (Next 45 Days)",
       deadlinesLoading: "Checking upcoming statutory dates...",
       deadlinesEmpty:
@@ -377,6 +385,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       daysLeft: "days left",
       dueToday: "Due today",
       dueOn: "Due",
+      dateUnverified: "Date unverified",
       filterApplicabilityAria: "Filter rules by applicability",
       filterCategoryAria: "Filter rules by category",
       filterAll: "All Rules",
@@ -411,6 +420,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       actionPlanCopy: "Copy Action Plan",
       actionPlanCopied: "Copied!",
       actionPlanDownload: "Download .txt",
+      shareWhatsApp: "Share on WhatsApp",
       actionPlanOverdueTitle: "Immediate / Overdue",
       actionPlanPendingTitle: "Action Required (Pending)",
       actionPlanCompliantTitle: "Compliant",
@@ -630,6 +640,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       digestTitle: "WhatsApp / Email Digest Preview",
       copyDigest: "Copy Digest",
       copied: "Copied!",
+      shareWhatsApp: "Share on WhatsApp",
       digestPreviewDisclaimer:
         "Alert preview — automated WhatsApp/Email dispatch is planned for production.",
     },
@@ -663,6 +674,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       turnoverUnit: "लाख टर्नओवर",
       editButtonShow: "कार्यशाला प्रोफ़ाइल संपादित करें",
       editButtonHide: "प्रोफ़ाइल फ़ॉर्म छिपाएं",
+      applyAndViewDashboard: "लागू करें और अनुपालन डैशबोर्ड देखें",
       resetDemo: "डेमो डेटा रीसेट करें",
       summaryPowerYes: "बिजली से संचालित",
       summaryPowerNo: "बिना बिजली",
@@ -725,6 +737,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       kpiApplicableLabel: "लागू",
       kpiExemptLabel: "छूट प्राप्त",
       totalRulesTracked: "महाराष्ट्र एमएसएमई वैधानिक नियम ट्रैक किए गए",
+      pendingScoreHint:
+        "सभी नियम 'लंबित' स्थिति से शुरू होते हैं — अपना वास्तविक जोखिम स्कोर जानने के लिए प्रत्येक नियम की स्थिति अपडेट करें।",
       deadlinesTitle: "आगामी अंतिम तिथियां (अगले 45 दिन)",
       deadlinesLoading: "आगामी वैधानिक तिथियां जांची जा रही हैं...",
       deadlinesEmpty:
@@ -732,6 +746,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       daysLeft: "दिन शेष",
       dueToday: "आज अंतिम तिथि",
       dueOn: "अंतिम तिथि",
+      dateUnverified: "तिथि असत्यापित",
       filterApplicabilityAria: "लागू होने के आधार पर नियम फ़िल्टर करें",
       filterCategoryAria: "श्रेणी के आधार पर नियम फ़िल्टर करें",
       filterAll: "सभी नियम",
@@ -766,6 +781,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       actionPlanCopy: "कार्य योजना कॉपी करें",
       actionPlanCopied: "कॉपी हो गया!",
       actionPlanDownload: ".txt डाउनलोड करें",
+      shareWhatsApp: "WhatsApp पर साझा करें",
       actionPlanOverdueTitle: "तत्काल / अतिदेय",
       actionPlanPendingTitle: "कार्रवाई आवश्यक (लंबित)",
       actionPlanCompliantTitle: "अनुपालित",
@@ -985,6 +1001,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       digestTitle: "WhatsApp / ईमेल डाइजेस्ट पूर्वावलोकन",
       copyDigest: "सारांश कॉपी करें",
       copied: "कॉपी हो गया!",
+      shareWhatsApp: "WhatsApp पर साझा करें",
       digestPreviewDisclaimer:
         "अलर्ट पूर्वावलोकन — उत्पादन में स्वचालित WhatsApp/Email भेजने की सुविधा प्रस्तावित है।",
     },
@@ -1018,6 +1035,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       turnoverUnit: "लाख उलाढाल",
       editButtonShow: "कारखाना प्रोफाइल संपादित करा",
       editButtonHide: "प्रोफाइल फॉर्म लपवा",
+      applyAndViewDashboard: "लागू करा आणि अनुपालन डॅशबोर्ड पहा",
       resetDemo: "डेमो डेटा रीसेट करा",
       summaryPowerYes: "वीज वापरणारे युनिट",
       summaryPowerNo: "विजेविना युनिट",
@@ -1080,6 +1098,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       kpiApplicableLabel: "लागू",
       kpiExemptLabel: "सूट",
       totalRulesTracked: "महाराष्ट्र एमएसएमई वैधानिक नियम तपासले",
+      pendingScoreHint:
+        "सर्व नियम 'प्रलंबित' स्थितीत सुरू होतात — तुमचा अचूक जोखीम स्कोअर मोजण्यासाठी प्रत्येक नियमाची स्थिती अपडेट करा.",
       deadlinesTitle: "येणाऱ्या अंतिम तारखा (पुढील ४५ दिवस)",
       deadlinesLoading: "येणाऱ्या वैधानिक तारखा तपासल्या जात आहेत...",
       deadlinesEmpty:
@@ -1087,6 +1107,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       daysLeft: "दिवस बाकी",
       dueToday: "आज अंतिम तारीख",
       dueOn: "अंतिम तारीख",
+      dateUnverified: "तारीख अपडताळलेली",
       filterApplicabilityAria: "लागू असण्यानुसार नियम फिल्टर करा",
       filterCategoryAria: "श्रेणीनुसार नियम फिल्टर करा",
       filterAll: "सर्व नियम",
@@ -1121,6 +1142,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       actionPlanCopy: "कृती योजना कॉपी करा",
       actionPlanCopied: "कॉपी झाले!",
       actionPlanDownload: ".txt डाउनलोड करा",
+      shareWhatsApp: "WhatsApp वर शेअर करा",
       actionPlanOverdueTitle: "तात्काळ / मुदतबाह्य",
       actionPlanPendingTitle: "कार्यवाही आवश्यक (प्रलंबित)",
       actionPlanCompliantTitle: "पूर्ण",
@@ -1340,6 +1362,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       digestTitle: "WhatsApp / ईमेल सारांश पूर्वावलोकन",
       copyDigest: "सारांश कॉपी करा",
       copied: "कॉपी झाले!",
+      shareWhatsApp: "WhatsApp वर शेअर करा",
       digestPreviewDisclaimer:
         "सूचना पूर्वावलोकन — उत्पादनासाठी स्वयंचलित WhatsApp/Email पाठवण्याची सुविधा नियोजित आहे.",
     },
@@ -1581,6 +1604,42 @@ export const RULE_TRANSLATIONS: Record<
       documentType: "MPCB संचालन संमती नूतनीकरण कव्हरिंग पत्र",
       verifyNote:
         "तपासणी आवश्यक: MPCB Ecogateway पोर्टलवर तुमची नेमकी रंग श्रेणी (व्हाईट सूट विरुद्ध ग्रीन/ऑरेंज/रेड) आणि संमतीची मुदत समाप्ती तारीख तपासा.",
+    },
+  },
+  "osh-contract-labour-licence": {
+    hi: {
+      name: "OSH कोड ठेका श्रमिक लाइसेंस",
+      plainExplanation:
+        "यदि आपका प्रतिष्ठान पिछले 12 महीनों में किसी भी दिन 50 या अधिक ठेका कामगारों को नियोजित करता है, तो ठेकेदार लाइसेंसिंग और मुख्य नियोक्ता कल्याण दायित्व लागू होते हैं।",
+      documentType: "ठेका श्रमिक मुख्य नियोक्ता एवं ठेकेदार सत्यापन चेकलिस्ट",
+      verifyNote:
+        "जांच आवश्यक: अपने CA से 50+ ठेका कर्मचारी सीमा, 12-माह की अवधि और महाराष्ट्र राज्य लाइसेंसिंग प्रक्रिया की पुष्टि करें।",
+    },
+    mr: {
+      name: "OSH कोड कंत्राटी कामगार परवाना",
+      plainExplanation:
+        "तुमच्या आस्थापनेत मागील १२ महिन्यांत कोणत्याही दिवशी ५० किंवा अधिक कंत्राटी कामगार कार्यरत असल्यास, कंत्राटदार परवाना आणि मुख्य मालक कल्याण जबाबदाऱ्या लागू होतात.",
+      documentType: "कंत्राटी कामगार मुख्य मालक व कंत्राटदार पडताळणी यादी",
+      verifyNote:
+        "तपासणी आवश्यक: ५०+ कंत्राटी कामगार मर्यादा, १२ महिन्यांचा नियम आणि महाराष्ट्र राज्य परवाना प्रक्रिया तुमच्या CA कडून तपासा.",
+    },
+  },
+  "creche-facility": {
+    hi: {
+      name: "क्रेच (शिशुगृह) / साझा क्रेच सुविधा",
+      plainExplanation:
+        "50 या अधिक कर्मचारियों वाले प्रतिष्ठानों को निर्धारित दूरी के भीतर एक स्वतंत्र या साझा क्रेच (शिशुगृह) सुविधा (या केंद्रीय नियमों के अनुसार तय क्रेच भत्ता) तथा शिशु-देखभाल अवकाश प्रदान करना अनिवार्य है।",
+      documentType: "क्रेच सुविधा / साझा क्रेच व्यवस्था सूचना",
+      verifyNote:
+        "सामाजिक सुरक्षा संहिता, 2020 (धारा 67) के तहत 50+ कर्मचारी क्रेच आवश्यकता सत्यापित। अपने CA से महाराष्ट्र राज्य-नियम दूरी मानदंड और साझा-सुविधा शब्दावली की पुष्टि करें।",
+    },
+    mr: {
+      name: "पाळणाघर (क्रेच) / सामायिक पाळणाघर सुविधा",
+      plainExplanation:
+        "५० किंवा अधिक कर्मचारी असलेल्या आस्थापनांनी विहित अंतराच्या आत स्वतंत्र किंवा सामायिक पाळणाघर सुविधा (किंवा केंद्रीय नियमांनुसार ठरवलेला क्रेच भत्ता) आणि स्तनपान विश्रांती देणे बंधनकारक आहे.",
+      documentType: "पाळणाघर सुविधा / सामायिक पाळणाघर व्यवस्था नोटीस",
+      verifyNote:
+        "सामाजिक सुरक्षा संहिता, २०२० (कलम ६७) अंतर्गत ५०+ कामगार पाळणाघर आवश्यकता पडताळलेली. तुमच्या CA कडून महाराष्ट्र राज्य-नियम अंतर निकष व सामायिक सुविधा मसुदा तपासा.",
     },
   },
 };

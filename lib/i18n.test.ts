@@ -21,8 +21,8 @@ import type { SupportedLanguage } from "@/types/compliance";
 const LANGUAGES: SupportedLanguage[] = ["en", "hi", "mr"];
 
 describe("i18n completeness and pure display helpers", () => {
-  it("provides non-empty hi and mr translations for all 12 compliance rules", () => {
-    expect(COMPLIANCE_RULES).toHaveLength(12);
+  it("provides non-empty hi and mr translations for all compliance rules", () => {
+    expect(COMPLIANCE_RULES).toHaveLength(14);
 
     for (const rule of COMPLIANCE_RULES) {
       const entry = RULE_TRANSLATIONS[rule.id];
@@ -81,7 +81,7 @@ describe("i18n completeness and pure display helpers", () => {
     for (const preset of WORKSHOP_PRESETS) {
       const evaluation = evaluateCompliance(preset.profile, {});
       const allEvaluated = [...evaluation.applicable, ...evaluation.exempt];
-      expect(allEvaluated).toHaveLength(12);
+      expect(allEvaluated).toHaveLength(COMPLIANCE_RULES.length);
 
       for (const item of allEvaluated) {
         for (const lang of LANGUAGES) {
@@ -208,6 +208,13 @@ describe("i18n completeness and pure display helpers", () => {
       for (const label of Object.values(notifications.channelOptions)) {
         expect(label.trim().length).toBeGreaterThan(0);
       }
+
+      // Phase 7 translation coverage: UX polish keys
+      expect(profile.applyAndViewDashboard.trim().length).toBeGreaterThan(0);
+      expect(dashboard.pendingScoreHint.trim().length).toBeGreaterThan(0);
+      expect(dashboard.dateUnverified.trim().length).toBeGreaterThan(0);
+      expect(dashboard.shareWhatsApp.trim().length).toBeGreaterThan(0);
+      expect(notifications.shareWhatsApp.trim().length).toBeGreaterThan(0);
     }
   });
 });

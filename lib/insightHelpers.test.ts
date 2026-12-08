@@ -22,9 +22,9 @@ describe("computeThresholdRadar", () => {
   it("computes exact positive deltas and grouped cliffs for Preset A", () => {
     const cliffs = computeThresholdRadar(PRESET_A, COMPLIANCE_RULES);
 
-    expect(cliffs).toHaveLength(3);
+    expect(cliffs).toHaveLength(4);
 
-    // Smallest relative distance first: turnover 35 -> 40 (5/35 = 14.3%), then workers 8 -> 10 (2/8 = 25%), then 8 -> 20 (12/8 = 150%)
+    // Smallest relative distance first: turnover 35 -> 40 (5/35 = 14.3%), workers 8 -> 10 (2/8 = 25%), 8 -> 20 (12/8 = 150%), 8 -> 50 (42/8 = 525%)
     expect(cliffs[0]).toEqual({
       metric: "turnoverLakhs",
       currentValue: 35,
@@ -55,6 +55,14 @@ describe("computeThresholdRadar", () => {
         "epf-registration",
         "grievance-redressal-committee",
       ],
+    });
+
+    expect(cliffs[3]).toEqual({
+      metric: "workers",
+      currentValue: 8,
+      targetValue: 50,
+      delta: 42,
+      ruleIds: ["creche-facility"],
     });
   });
 
@@ -118,9 +126,31 @@ describe("computeThresholdRadar", () => {
     });
   });
 
-  it("returns empty cliffs when all tracked numeric thresholds are already crossed", () => {
-    expect(computeThresholdRadar(PRESET_B, COMPLIANCE_RULES)).toEqual([]);
-    expect(computeThresholdRadar(PRESET_C, COMPLIANCE_RULES)).toEqual([]);
+  it("surfaces +2 workers (48 -> 50) cliff for Preset C and returns empty cliffs when all numeric thresholds are crossed", () => {
+    const presetCCliffs = computeThresholdRadar(PRESET_C, COMPLIANCE_RULES);
+    expect(presetCCliffs).toEqual([
+      {
+        metric: "workers",
+        currentValue: 48,
+        targetValue: 50,
+        delta: 2,
+        ruleIds: ["creche-facility"],
+      },
+    ]);
+
+    const presetBCliffs = computeThresholdRadar(PRESET_B, COMPLIANCE_RULES);
+    expect(presetBCliffs.map((c) => c.ruleIds)).toEqual([
+      ["creche-facility"],
+      ["osh-contract-labour-licence"],
+    ]);
+
+    const fullyScaled: BusinessProfile = {
+      ...PRESET_C,
+      workers: 60,
+      contractWorkers: 60,
+      annualTurnoverLakhs: 600,
+    };
+    expect(computeThresholdRadar(fullyScaled, COMPLIANCE_RULES)).toEqual([]);
   });
 
   it("limits output to at most 4 upcoming cliffs", () => {

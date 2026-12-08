@@ -161,19 +161,22 @@ function getRuleSpecificContent(
           "External Member & Internal Member Names",
         ],
       };
-    case "udyam-msme-registration":
+    case "udyam-msme-registration": {
+      const udyam = profile.udyamNumber?.trim();
       return {
         bodyLines: [
           "- Declaration: Udyam MSME Registration & Investment/Turnover Self-Declaration.",
           `- Declared Annual Turnover: Rs. ${profile.annualTurnoverLakhs} lakh | Sector: ${profile.sector}.`,
-          "- Udyam Registration No. (if existing): [FILL: UDYAM-MH-XX-XXXXXXX]",
+          udyam
+            ? `- Udyam Registration No.: ${udyam}`
+            : "- Udyam Registration No. (if existing): [FILL: UDYAM-MH-XX-XXXXXXX]",
           "- Plant & Machinery WDV Investment (Rs. Lakhs): [FILL: Net Plant & Machinery Investment]",
         ],
-        extraMissing: [
-          "UDYAM-MH-XX-XXXXXXX",
-          "Net Plant & Machinery Investment",
-        ],
+        extraMissing: udyam
+          ? ["Net Plant & Machinery Investment"]
+          : ["UDYAM-MH-XX-XXXXXXX", "Net Plant & Machinery Investment"],
       };
+    }
     case "mpcb-consent-to-operate":
       return {
         bodyLines: [
@@ -185,6 +188,32 @@ function getRuleSpecificContent(
         extraMissing: [
           "MPCB Consent No. & Expiry Date",
           "Effluent/Emission Monitoring Report Reference",
+        ],
+      };
+    case "osh-contract-labour-licence":
+      return {
+        bodyLines: [
+          "- Checklist: OSH Code (Chapter XI) Principal Employer & Contract Labour Licensing Review.",
+          `- Declared Contract Workforce: ${profile.contractWorkers} contract workers (Direct Workers: ${profile.workers}).`,
+          "- Contractor Labour Licence Numbers & Validity: [FILL: Contractor Licence Numbers & Validity Dates]",
+          "- Principal Employer Welfare & Wage Register Verification: [FILL: Contractor Work-Order & Wage Register Reference]",
+        ],
+        extraMissing: [
+          "Contractor Licence Numbers & Validity Dates",
+          "Contractor Work-Order & Wage Register Reference",
+        ],
+      };
+    case "creche-facility":
+      return {
+        bodyLines: [
+          "- Notice: Crèche Facility / Shared Crèche Arrangement under Code on Social Security, 2020 (Section 67).",
+          `- Declared Workforce: ${profile.workers} direct workers (${profile.femaleWorkers} women workers).`,
+          "- Crèche Arrangement Type (Standalone / Shared Facility / Negotiated Allowance): [FILL: Crèche Facility Address or Shared Provider Details]",
+          "- Prescribed Nursing Breaks & Safety Supervisor: [FILL: Crèche In-Charge Name & Inspection Schedule]",
+        ],
+        extraMissing: [
+          "Crèche Facility Address or Shared Provider Details",
+          "Crèche In-Charge Name & Inspection Schedule",
         ],
       };
     default:
@@ -205,10 +234,12 @@ export function buildFallbackDraft(
 ): DraftDocumentResult {
   const headers = LANGUAGE_HEADERS[language];
   const { bodyLines, extraMissing } = getRuleSpecificContent(rule, profile);
+  const proprietor = profile.proprietorName?.trim() || "";
+  const udyam = profile.udyamNumber?.trim() || "";
 
   const commonMissing = [
     "Business PAN",
-    "Authorized Signatory Name & Designation",
+    ...(proprietor ? [] : ["Authorized Signatory Name & Designation"]),
     "Date & Place",
   ];
 
@@ -230,6 +261,8 @@ export function buildFallbackDraft(
     "",
     headers.workshopSection,
     `- Workshop / Legal Name: ${profile.name}`,
+    ...(proprietor ? [`- Proprietor / Authorized Signatory: ${proprietor}`] : []),
+    ...(udyam ? [`- Udyam / LIN Number: ${udyam}`] : []),
     `- Location: ${profile.location}`,
     `- Manufacturing Sector: ${profile.sector}`,
     `- Workforce: ${profile.workers} direct | ${profile.contractWorkers} contract | ${profile.femaleWorkers} women`,
@@ -242,7 +275,9 @@ export function buildFallbackDraft(
     `- Reference Note: ${rule.verifyNote}`,
     "",
     headers.signatorySection,
-    `- Authorized Signatory: [FILL: Authorized Signatory Name & Designation]`,
+    proprietor
+      ? `- Authorized Signatory: ${proprietor}`
+      : `- Authorized Signatory: [FILL: Authorized Signatory Name & Designation]`,
     `- Date & Place: [FILL: Date & Place] (${profile.location})`,
     `- Signature & Stamp: ________________________`,
   ];

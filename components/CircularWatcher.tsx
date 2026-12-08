@@ -375,15 +375,15 @@ export function CircularWatcher({
         </div>
       )}
 
-      {/* Triage Result Panel */}
-      {result && (() => {
-        const SourceIcon = sourceMeta[result.source].icon;
-        return (
-        <section
-          aria-live="polite"
-          aria-labelledby="triage-result-heading"
-          className="rounded-2xl border border-indigo-200/90 bg-white p-5 shadow-sm sm:p-6"
-        >
+      {/* Triage Result Panel inside persistent aria-live container */}
+      <div aria-live="polite">
+        {result && (() => {
+          const SourceIcon = sourceMeta[result.source].icon;
+          return (
+          <section
+            aria-labelledby="triage-result-heading"
+            className="rounded-2xl border border-indigo-200/90 bg-white p-5 shadow-sm sm:p-6"
+          >
           <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="text-xs leading-snug font-semibold tracking-wide text-indigo-700 uppercase">
@@ -619,8 +619,9 @@ export function CircularWatcher({
             </div>
           )}
         </section>
-        );
-      })()}
+          );
+        })()}
+      </div>
     </div>
   );
 }

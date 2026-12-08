@@ -159,6 +159,33 @@ export function validateProfile(
     );
   }
 
+  let cleanProprietor = "";
+  if (raw.proprietorName !== undefined && raw.proprietorName !== null) {
+    if (typeof raw.proprietorName !== "string") {
+      errors.push("Proprietor name must be a string.");
+    } else {
+      cleanProprietor = sanitizeText(raw.proprietorName, 100);
+    }
+  }
+
+  let cleanUdyam = "";
+  if (raw.udyamNumber !== undefined && raw.udyamNumber !== null) {
+    if (typeof raw.udyamNumber !== "string") {
+      errors.push("Udyam / LIN number must be a string.");
+    } else {
+      cleanUdyam = sanitizeText(raw.udyamNumber, 40);
+    }
+  }
+
+  let cleanContact = "";
+  if (raw.alertContact !== undefined && raw.alertContact !== null) {
+    if (typeof raw.alertContact !== "string") {
+      errors.push("Alert contact must be a string.");
+    } else {
+      cleanContact = sanitizeText(raw.alertContact, 100);
+    }
+  }
+
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -176,6 +203,9 @@ export function validateProfile(
       isHazardous: raw.isHazardous as boolean,
       annualTurnoverLakhs: raw.annualTurnoverLakhs as number,
       pollutionCategory: raw.pollutionCategory as PollutionCategory,
+      ...(cleanProprietor ? { proprietorName: cleanProprietor } : {}),
+      ...(cleanUdyam ? { udyamNumber: cleanUdyam } : {}),
+      ...(cleanContact ? { alertContact: cleanContact } : {}),
     },
   };
 }

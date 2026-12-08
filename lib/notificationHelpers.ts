@@ -104,8 +104,14 @@ export function computeOwnerAlerts(
   }
 
   if (prefs.enableCirculars) {
+    const applicableRuleIds = new Set(
+      applicableEvaluated.map((item) => item.rule.id)
+    );
     for (const circular of circularAlerts) {
-      if (circular.matchedApplicableRuleIds.length === 0) {
+      const activeMatchedIds = circular.matchedApplicableRuleIds.filter(
+        (ruleId) => applicableRuleIds.has(ruleId)
+      );
+      if (activeMatchedIds.length === 0) {
         continue;
       }
       const id = `circular:${circular.id}`;

@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   classifyAiError,
   extractJson,
+  generateWith503Retry,
   validateDraftOutput,
   validateTriageOutput,
   wrapUntrusted,
@@ -77,7 +78,64 @@ describe("classifyAiError", () => {
     expect(classifyAiError(new Error("Unexpected upstream glitch"))).toBe(
       "unknown"
     );
+    expect(classifyAiError({ status: 503, message: "Service Unavailable" })).toBe(
+      "overloaded"
+    );
+    expect(
+      classifyAiError(new Error("503 UNAVAILABLE model overloaded"))
+    ).toBe("overloaded");
     expect(classifyAiError(null)).toBe("unknown");
+  });
+});
+
+describe("generateWith503Retry", () => {
+  it("retries once after 700ms on 503 overloaded and succeeds on second attempt", async () => {
+    vi.useFakeTimers();
+    try {
+      let calls = 0;
+      const promise = generateWith503Retry(async () => {
+        calls += 1;
+        if (calls === 1) {
+          throw { status: 503, message: "503 Service Unavailable" };
+        }
+        return "ok";
+      });
+
+      await vi.advanceTimersByTimeAsync(700);
+      await expect(promise).resolves.toBe("ok");
+      expect(calls).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("retries at most once on repeated 503 and does not retry non-503 errors", async () => {
+    vi.useFakeTimers();
+    try {
+      let overloadedCalls = 0;
+      const overloadedPromise = generateWith503Retry(async () => {
+        overloadedCalls += 1;
+        throw { status: 503, message: "UNAVAILABLE" };
+      });
+      const overloadedExpect = expect(overloadedPromise).rejects.toMatchObject({
+        status: 503,
+      });
+
+      await vi.advanceTimersByTimeAsync(700);
+      await overloadedExpect;
+      expect(overloadedCalls).toBe(2);
+
+      let authCalls = 0;
+      await expect(
+        generateWith503Retry(async () => {
+          authCalls += 1;
+          throw { status: 401, message: "Unauthorized" };
+        })
+      ).rejects.toMatchObject({ status: 401 });
+      expect(authCalls).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -201,7 +259,7 @@ describe("validateDraftOutput", () => {
 });
 
 describe("buildFallbackDraft", () => {
-  it("generates non-empty drafts with missingFields and DRAFT_DISCLAIMER for all 12 rules and 3 languages", () => {
+  it("generates non-empty drafts with missingFields and DRAFT_DISCLAIMER for all rules and 3 languages", () => {
     const profile = WORKSHOP_PRESETS[1].profile;
     const languages: SupportedLanguage[] = ["en", "hi", "mr"];
 
@@ -217,5 +275,31 @@ describe("buildFallbackDraft", () => {
         expect(draft.missingFields.length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("pre-fills proprietorName and udyamNumber when supplied and omits them from missingFields", () => {
+    const udyamRule = COMPLIANCE_RULES.find(
+      (r) => r.id === "udyam-msme-registration"
+    );
+    if (!udyamRule) throw new Error("Missing udyam-msme-registration");
+
+    const customProfile = {
+      ...WORKSHOP_PRESETS[0].profile,
+      proprietorName: "Suresh Kulkarni",
+      udyamNumber: "UDYAM-MH-26-0044556",
+    };
+
+    const draft = buildFallbackDraft(udyamRule, customProfile, "en");
+    expect(draft.documentText).toContain("Suresh Kulkarni");
+    expect(draft.documentText).toContain("UDYAM-MH-26-0044556");
+    expect(draft.documentText).not.toContain(
+      "[FILL: Authorized Signatory Name & Designation]"
+    );
+    expect(draft.documentText).not.toContain("[FILL: UDYAM-MH-XX-XXXXXXX]");
+    expect(draft.missingFields).not.toContain(
+      "Authorized Signatory Name & Designation"
+    );
+    expect(draft.missingFields).not.toContain("UDYAM-MH-XX-XXXXXXX");
+    expect(draft.missingFields).toContain("Business PAN");
   });
 });

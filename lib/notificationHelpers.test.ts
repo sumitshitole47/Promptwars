@@ -179,6 +179,33 @@ describe("computeOwnerAlerts", () => {
     );
     expect(disabledCirculars).toEqual([]);
   });
+
+  it("drops stale circular alerts whose matchedApplicableRuleIds are exempt in the active workshop", () => {
+    // Circular matched gst-registration & epf-registration when evaluated on Preset B,
+    // then user switches to Preset A where both rules are exempt.
+    const presetAEval = evaluateCompliance(PRESET_A, {});
+    const presetAEvaluated = [...presetAEval.applicable, ...presetAEval.exempt];
+
+    const staleFromPresetB: CircularAlertInput[] = [
+      {
+        id: "stale-gst-epf",
+        title: "GST & EPF Update",
+        impactLevel: "high",
+        matchedApplicableRuleIds: ["gst-registration", "epf-registration"],
+        summary: { en: "Applies at higher scale", hi: "सारांश", mr: "सारांश" },
+      },
+    ];
+
+    const alerts = computeOwnerAlerts(
+      PRESET_A,
+      presetAEvaluated,
+      staleFromPresetB,
+      { ...DEFAULT_NOTIFICATION_PREFS, enableDeadlines: false },
+      refDate
+    );
+
+    expect(alerts).toEqual([]);
+  });
 });
 
 describe("generateComplianceIcs", () => {

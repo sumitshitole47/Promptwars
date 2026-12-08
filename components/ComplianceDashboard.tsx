@@ -15,6 +15,8 @@ import {
   ExternalLink,
   FileText,
   IndianRupee,
+  Info,
+  MessageCircle,
   ShieldAlert,
   TrendingUp,
 } from "lucide-react";
@@ -192,6 +194,9 @@ export function ComplianceDashboard({
   }, [evaluation.applicable, evaluation.exempt, statusFilter, categoryFilter]);
 
   const riskScore = evaluation.riskScore;
+  const allApplicablePending =
+    evaluation.applicable.length > 0 &&
+    evaluation.applicable.every((item) => item.status === "pending");
   const riskMeta =
     riskScore <= 30
       ? {
@@ -309,6 +314,16 @@ export function ComplianceDashboard({
         </div>
       </div>
 
+      {allApplicablePending && (
+        <p className="flex items-start gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-indigo-950">
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700"
+            aria-hidden="true"
+          />
+          <span>{t.dashboard.pendingScoreHint}</span>
+        </p>
+      )}
+
       {/* Upcoming Deadlines Strip */}
       <section
         aria-labelledby="upcoming-deadlines-heading"
@@ -349,9 +364,16 @@ export function ComplianceDashboard({
                       : "border-slate-200/90 bg-slate-50/80"
                   }`}
                 >
-                  <p className="line-clamp-2 text-xs leading-snug font-bold text-slate-900">
-                    {localizedRule.name}
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="line-clamp-2 text-xs leading-snug font-bold text-slate-900">
+                      {localizedRule.name}
+                    </p>
+                    {item.rule.verificationStatus === "needs-check" && (
+                      <span className="shrink-0 rounded-full border border-amber-300 bg-amber-100/90 px-2 py-0.5 text-[10px] leading-tight font-semibold text-amber-950">
+                        {t.dashboard.dateUnverified}
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-xs">
                     <span className="font-mono text-slate-700 tabular-nums">
                       {t.dashboard.dueOn}{" "}
@@ -541,6 +563,16 @@ export function ComplianceDashboard({
                 <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t.dashboard.actionPlanDownload}</span>
               </button>
+
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(actionPlan.plainText.slice(0, 1500))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs leading-snug font-semibold text-emerald-900 shadow-2xs transition hover:bg-emerald-100 sm:min-h-9 sm:rounded-lg sm:px-3.5 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700/30"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+                <span>{t.dashboard.shareWhatsApp}</span>
+              </a>
             </div>
           </div>
 

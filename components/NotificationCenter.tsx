@@ -18,6 +18,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  MessageCircle,
   RotateCcw,
   Send,
   ShieldAlert,
@@ -636,26 +637,41 @@ export function NotificationCenter({
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyDigest()}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs leading-snug font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-100 sm:min-h-8 sm:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
-                  >
-                    {digestCopied ? (
-                      <>
-                        <Check
-                          className="h-3.5 w-3.5 shrink-0 text-emerald-700"
-                          aria-hidden="true"
-                        />
-                        <span aria-live="polite">{t.notifications.copied}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t.notifications.copyDigest}</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyDigest()}
+                      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs leading-snug font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-100 sm:min-h-8 sm:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
+                    >
+                      {digestCopied ? (
+                        <>
+                          <Check
+                            className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                            aria-hidden="true"
+                          />
+                          <span aria-live="polite">{t.notifications.copied}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t.notifications.copyDigest}</span>
+                        </>
+                      )}
+                    </button>
+
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(digestPreview.slice(0, 1500))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs leading-snug font-semibold text-emerald-900 shadow-2xs transition hover:bg-emerald-100 sm:min-h-8 sm:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-700/30"
+                    >
+                      <MessageCircle
+                        className="h-3.5 w-3.5 shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                      <span>{t.notifications.shareWhatsApp}</span>
+                    </a>
+                  </div>
                 </div>
 
                 <pre

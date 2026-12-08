@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateCompliance,
+  getIstReferenceDate,
   getUpcomingDeadlines,
   isRuleApplicable,
   keywordTriage,
@@ -41,8 +42,8 @@ function getRule(id: string) {
 }
 
 describe("rulesData integrity (Section 8 rules)", () => {
-  it("contains exactly 12 rules with valid verification metadata", () => {
-    expect(COMPLIANCE_RULES).toHaveLength(12);
+  it("contains exactly 14 rules with valid verification metadata", () => {
+    expect(COMPLIANCE_RULES).toHaveLength(14);
 
     const expectedVerified = new Set([
       "osh-establishment-reg",
@@ -50,6 +51,7 @@ describe("rulesData integrity (Section 8 rules)", () => {
       "esic-registration",
       "epf-registration",
       "grievance-redressal-committee",
+      "creche-facility",
     ]);
 
     for (const rule of COMPLIANCE_RULES) {
@@ -181,6 +183,21 @@ describe("boundary thresholds", () => {
       isRuleApplicable(mpcb, makeProfile({ pollutionCategory: "red" }))
     ).toBe(true);
   });
+
+  it("evaluates Contract Labour (49 vs 50 contract workers) and Crèche Facility (49 vs 50 workers)", () => {
+    const contractLicence = getRule("osh-contract-labour-licence");
+    const creche = getRule("creche-facility");
+
+    expect(
+      isRuleApplicable(contractLicence, makeProfile({ contractWorkers: 49 }))
+    ).toBe(false);
+    expect(
+      isRuleApplicable(contractLicence, makeProfile({ contractWorkers: 50 }))
+    ).toBe(true);
+
+    expect(isRuleApplicable(creche, makeProfile({ workers: 49 }))).toBe(false);
+    expect(isRuleApplicable(creche, makeProfile({ workers: 50 }))).toBe(true);
+  });
 });
 
 describe("evaluateCompliance & simulateGrowthDiff", () => {
@@ -242,6 +259,28 @@ describe("evaluateCompliance & simulateGrowthDiff", () => {
     const diff = simulateGrowthDiff(base, base.workers, 41);
     expect(diff.map((r) => r.id)).toEqual(["gst-registration"]);
   });
+
+  it("simulates Growth Cliff for contract workers (0 -> 50) and Preset C (48 -> 50 workers)", () => {
+    const presetA = WORKSHOP_PRESETS[0].profile;
+    const contractDiff = simulateGrowthDiff(
+      presetA,
+      presetA.workers,
+      presetA.annualTurnoverLakhs,
+      50
+    );
+    expect(contractDiff.map((r) => r.id)).toEqual([
+      "osh-contract-labour-licence",
+    ]);
+
+    const presetC = WORKSHOP_PRESETS[2].profile;
+    const crecheDiff = simulateGrowthDiff(
+      presetC,
+      50,
+      presetC.annualTurnoverLakhs,
+      presetC.contractWorkers
+    );
+    expect(crecheDiff.map((r) => r.id)).toEqual(["creche-facility"]);
+  });
 });
 
 describe("getUpcomingDeadlines", () => {
@@ -267,6 +306,23 @@ describe("getUpcomingDeadlines", () => {
     const janWages = wrapped.find((d) => d.rule.id === "code-on-wages");
     expect(janWages?.nextDueDate).toBe("2027-01-07");
     expect(janWages?.daysRemaining).toBe(13);
+  });
+
+  it("derives Asia/Kolkata calendar date without midnight-to-5:30 AM IST drift", () => {
+    // 2026-12-07 18:29:59 UTC == 2026-12-07 23:59:59 IST
+    expect(
+      getIstReferenceDate(new Date("2026-12-07T18:29:59Z")).toISOString()
+    ).toBe("2026-12-07T00:00:00.000Z");
+
+    // 2026-12-07 18:30:00 UTC == 2026-12-08 00:00:00 IST
+    expect(
+      getIstReferenceDate(new Date("2026-12-07T18:30:00Z")).toISOString()
+    ).toBe("2026-12-08T00:00:00.000Z");
+
+    // 2026-12-07 20:00:00 UTC == 2026-12-08 01:30:00 IST
+    expect(
+      getIstReferenceDate(new Date("2026-12-07T20:00:00Z")).toISOString()
+    ).toBe("2026-12-08T00:00:00.000Z");
   });
 });
 
@@ -307,6 +363,39 @@ describe("validators", () => {
       ok: true,
       value: "Valid circular text\nLine 2",
     });
+  });
+
+  it("preserves and sanitizes optional proprietorName, udyamNumber, and alertContact in validateProfile", () => {
+    const valid = validateProfile({
+      ...makeProfile(),
+      proprietorName: "  Anil Deshmukh\u0000  ",
+      udyamNumber: "  UDYAM-MH-26-0011223  ",
+      alertContact: "  +91 98220 00112  ",
+    });
+
+    expect(valid).toEqual({
+      ok: true,
+      value: {
+        ...makeProfile(),
+        proprietorName: "Anil Deshmukh",
+        udyamNumber: "UDYAM-MH-26-0011223",
+        alertContact: "+91 98220 00112",
+      },
+    });
+
+    // Truncates alertContact to 100 chars and omits blank optional fields
+    const capped = validateProfile({
+      ...makeProfile(),
+      proprietorName: "   ",
+      udyamNumber: "U".repeat(50),
+      alertContact: "C".repeat(120),
+    });
+    expect(capped.ok).toBe(true);
+    if (capped.ok) {
+      expect(capped.value.proprietorName).toBeUndefined();
+      expect(capped.value.udyamNumber).toHaveLength(40);
+      expect(capped.value.alertContact).toHaveLength(100);
+    }
   });
 });
 
@@ -362,5 +451,53 @@ describe("keywordTriage", () => {
     );
     expect(applicableMatch.impactLevel).toBe("high");
     expect(applicableMatch.affectedRuleIds).toEqual(["code-on-wages"]);
+  });
+
+  it("matches Hindi and Marathi keywords including contract labour and creche rules", () => {
+    const hiResult = keywordTriage(
+      "ठेका कामगारों के लिए जीएसटी, ईएसआयसी और पीएफ भविष्य निधि अनुपालन सूचना"
+    );
+    expect(hiResult.impactLevel).toBe("high");
+    expect(hiResult.affectedRuleIds).toEqual([
+      "esic-registration",
+      "epf-registration",
+      "gst-registration",
+      "osh-contract-labour-licence",
+    ]);
+
+    const mrResult = keywordTriage(
+      "कंत्राटी कामगार, पाळणाघर (क्रेच), कारखाना परवाना आणि एमपीसीबी प्रदूषण संमती नूतनीकरण"
+    );
+    expect(mrResult.impactLevel).toBe("high");
+    expect(mrResult.affectedRuleIds).toEqual([
+      "mpcb-consent-to-operate",
+      "osh-contract-labour-licence",
+      "creche-facility",
+      "osh-factory-licence",
+    ]);
+
+    const englishNewRules = keywordTriage(
+      "Contract labour licence renewal and shared creche facility guidelines"
+    );
+    expect(englishNewRules.affectedRuleIds).toEqual([
+      "osh-contract-labour-licence",
+      "creche-facility",
+    ]);
+  });
+
+  it("rejects bare false-positive keywords like turnover, msme, hazardous, and NGO joining bonus", () => {
+    const falsePositives = [
+      "Annual turnover growth report for tech startups",
+      "MSME export exhibition invitation in Pune",
+      "Hazardous road curves and monsoon traffic alert",
+      "NGO joining bonus policy for volunteer coordinators",
+      "Power factor (PF) capacitor rebate circular for residential societies",
+    ];
+
+    for (const text of falsePositives) {
+      const res = keywordTriage(text);
+      expect(res.impactLevel, `False positive on "${text}"`).toBe("none");
+      expect(res.affectedRuleIds, `False positive on "${text}"`).toEqual([]);
+    }
   });
 });

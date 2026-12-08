@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   classifyAiError,
   extractJson,
+  generateWith503Retry,
   getAiClient,
   MODEL_NAME,
   parseJsonBodyWithLimit,
@@ -9,6 +10,7 @@ import {
   wrapUntrusted,
 } from "@/lib/aiHelpers";
 import { evaluateCompliance, keywordTriage } from "@/lib/complianceEngine";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { COMPLIANCE_RULES, SAMPLE_CIRCULARS } from "@/lib/rulesData";
 import { validateCircularText, validateProfile } from "@/lib/validators";
 import type { BusinessProfile } from "@/types/compliance";
@@ -18,7 +20,10 @@ export const maxDuration = 30;
 export async function POST(request: Request) {
   const parsedBody = await parseJsonBodyWithLimit(request);
   if (!parsedBody.ok) {
-    return NextResponse.json({ error: parsedBody.error }, { status: 400 });
+    return NextResponse.json(
+      { error: parsedBody.error },
+      { status: parsedBody.status }
+    );
   }
   const body = parsedBody.data;
 
@@ -50,6 +55,18 @@ export async function POST(request: Request) {
       );
     }
     validProfile = profileValidation.value;
+  }
+
+  const clientIp = getClientIp(request);
+  const rateLimit = checkRateLimit(`triage-circular:${clientIp}`);
+  if (!rateLimit.allowed) {
+    console.warn("[triage-circular] fallback:", "rate-limit-local");
+    return NextResponse.json(keywordTriage(sanitizedCircularText, validProfile), {
+      status: 200,
+      headers: {
+        "Retry-After": String(rateLimit.retryAfterSeconds),
+      },
+    });
   }
 
   const client = getAiClient();
@@ -105,15 +122,17 @@ export async function POST(request: Request) {
   ].join("\n");
 
   try {
-    const response = await client.models.generateContent({
-      model: MODEL_NAME,
-      contents: prompt,
-      config: {
-        systemInstruction,
-        responseMimeType: "application/json",
-        abortSignal: AbortSignal.timeout(20000),
-      },
-    });
+    const response = await generateWith503Retry(() =>
+      client.models.generateContent({
+        model: MODEL_NAME,
+        contents: prompt,
+        config: {
+          systemInstruction,
+          responseMimeType: "application/json",
+          abortSignal: AbortSignal.timeout(20000),
+        },
+      })
+    );
 
     const parsed = extractJson(response.text ?? "");
     const validated = validateTriageOutput(parsed, knownRuleIds);
