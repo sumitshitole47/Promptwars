@@ -11,6 +11,13 @@ const MAX_WORKERS = 5000;
 const MAX_TURNOVER_LAKHS = 1_000_000;
 const MAX_CIRCULAR_LENGTH = 4000;
 
+/**
+ * Strips disallowed ASCII control characters, normalizes line endings, and trims/caps string length.
+ *
+ * @param input - Untrusted raw string input.
+ * @param maxLen - Maximum retained character count.
+ * @returns Sanitized, trimmed string bounded to `maxLen` characters.
+ */
 export function sanitizeText(input: string, maxLen: number): string {
   // Strip ASCII control chars except newline (\n) and tab (\t)
   const cleaned = input
@@ -22,6 +29,12 @@ export function sanitizeText(input: string, maxLen: number): string {
   return cleaned.slice(0, maxLen).trim();
 }
 
+/**
+ * Validates and sanitizes custom circular text against type, non-empty, and 4,000-character limits.
+ *
+ * @param input - Unknown request payload field for circular text.
+ * @returns Discriminated result containing either the sanitized string or an error message.
+ */
 export function validateCircularText(
   input: unknown
 ): { ok: true; value: string } | { ok: false; error: string } {
@@ -58,6 +71,12 @@ function isValidIntegerInRange(
   );
 }
 
+/**
+ * Validates and sanitizes a workshop `BusinessProfile`, including bounds and optional identity/contact fields.
+ *
+ * @param input - Unknown profile object from UI form, localStorage, or API request body.
+ * @returns Discriminated result containing either the sanitized `BusinessProfile` or field error messages.
+ */
 export function validateProfile(
   input: unknown
 ): { ok: true; value: BusinessProfile } | { ok: false; errors: string[] } {

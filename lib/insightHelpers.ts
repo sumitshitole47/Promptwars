@@ -12,11 +12,13 @@ import type {
   TriageResult,
 } from "@/types/compliance";
 
+/** Numeric workshop profile dimensions tracked by the Growth Cliff Threshold Radar. */
 export type ThresholdRadarMetric =
   | "workers"
   | "contractWorkers"
   | "turnoverLakhs";
 
+/** Upcoming statutory threshold milestone computed relative to the active workshop profile. */
 export interface ThresholdCliff {
   metric: ThresholdRadarMetric;
   currentValue: number;
@@ -25,6 +27,7 @@ export interface ThresholdCliff {
   ruleIds: string[];
 }
 
+/** Prioritized shop-floor compliance readiness summary and plain-text export bundle. */
 export interface ReadinessActionPlan {
   overdue: EvaluatedRule[];
   pending: EvaluatedRule[];
@@ -34,16 +37,19 @@ export interface ReadinessActionPlan {
   plainText: string;
 }
 
+/** Fit classification of a triaged circular against the active workshop's applicable rules. */
 export type CircularApplicabilityStatus =
   | "direct-match"
   | "threshold-watch"
   | "not-applicable";
 
+/** Actionable guidance identifier for the first recommended step in a circular impact brief. */
 export type CircularFirstStepKey =
   | "draft-and-verify"
   | "monitor-threshold"
   | "no-action-ca-check";
 
+/** Workshop profile property key referenced as a driver in a Glass-Box circular impact brief. */
 export type ProfileDriverKey =
   | "workers"
   | "contractWorkers"
@@ -55,11 +61,13 @@ export type ProfileDriverKey =
   | "location"
   | "sector";
 
+/** Profile attribute snapshot explaining why a circular matched or missed a workshop. */
 export interface ProfileDriver {
   key: ProfileDriverKey;
   value: string | number | boolean;
 }
 
+/** Deterministic 5-point Glass-Box impact brief explaining how a circular maps to a workshop. */
 export interface CircularImpactBrief {
   applicabilityStatus: CircularApplicabilityStatus;
   profileDrivers: ProfileDriver[];
@@ -115,6 +123,13 @@ function getNumericThresholdTarget(
   return null;
 }
 
+/**
+ * Computes up to 4 nearest upcoming headcount, contract-worker, and turnover threshold cliffs.
+ *
+ * @param profile - Active workshop profile.
+ * @param rules - Statutory compliance rules to inspect.
+ * @returns Grouped threshold cliffs sorted by smallest relative distance first (max 4 items).
+ */
 export function computeThresholdRadar(
   profile: BusinessProfile,
   rules: ComplianceRule[]
@@ -202,6 +217,15 @@ function formatCliffLine(
   return `- +${cliff.delta} ${unit} (${cliff.currentValue} -> ${cliff.targetValue}) -> ${t.simulator.radarTriggersLabel}: ${ruleNames}`;
 }
 
+/**
+ * Groups applicable rules by status and formats a localized plain-text Readiness Action Plan export.
+ *
+ * @param profile - Active workshop profile.
+ * @param evaluatedRules - Evaluated compliance rules (applicable + exempt).
+ * @param cliffs - Upcoming numeric threshold cliffs from `computeThresholdRadar`.
+ * @param lang - Target localization language (`en`, `hi`, or `mr`).
+ * @returns Structured action plan counts, rule buckets, and plain-text export string.
+ */
 export function buildReadinessActionPlan(
   profile: BusinessProfile,
   evaluatedRules: EvaluatedRule[],
@@ -304,6 +328,14 @@ export function buildReadinessActionPlan(
   };
 }
 
+/**
+ * Builds a deterministic 5-point Glass-Box Circular Impact Brief combining AI triage IDs with profile rules.
+ *
+ * @param triageResult - Triage output containing matched rule IDs and impact level.
+ * @param profile - Active workshop profile.
+ * @param evaluatedRules - Pre-evaluated compliance rules for the active workshop.
+ * @returns Applicability classification, checked profile drivers, breakdown counts, first step, and CA flag.
+ */
 export function buildCircularImpactBrief(
   triageResult: TriageResult,
   profile: BusinessProfile,

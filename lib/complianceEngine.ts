@@ -37,6 +37,13 @@ function meetsThreshold(
   return operator === "gt" ? value > threshold : value >= threshold;
 }
 
+/**
+ * Determines whether a statutory rule applies to the given workshop profile.
+ *
+ * @param rule - Statutory compliance rule containing the deterministic trigger.
+ * @param profile - Active workshop profile attributes.
+ * @returns `true` if the rule threshold is met for the profile; otherwise `false`.
+ */
 export function isRuleApplicable(
   rule: ComplianceRule,
   profile: BusinessProfile
@@ -151,6 +158,11 @@ function buildDistanceNote(
  *   - "pending":   0.5 (default when status is missing)
  *   - "overdue":   1
  * Returns 0 when no rules apply.
+ *
+ * @param profile - Active workshop profile attributes.
+ * @param statusMap - Map of rule IDs to user-reported compliance statuses.
+ * @param rules - Statutory rules catalog to evaluate (defaults to `COMPLIANCE_RULES`).
+ * @returns Partitioned applicable/exempt rules, weighted risk score (0–100), and indicative penalty total (₹).
  */
 export function evaluateCompliance(
   profile: BusinessProfile,
@@ -198,6 +210,16 @@ export function evaluateCompliance(
   };
 }
 
+/**
+ * Simulates scaling headcount, turnover, or contract workers to find newly triggered obligations.
+ *
+ * @param currentProfile - Baseline workshop profile.
+ * @param simulatedWorkers - Hypothetical direct worker count.
+ * @param simulatedTurnoverLakhs - Hypothetical annual turnover in Rs. lakhs.
+ * @param simulatedContractWorkers - Hypothetical contract worker count (defaults to current profile value).
+ * @param rules - Statutory rules catalog to compare against (defaults to `COMPLIANCE_RULES`).
+ * @returns Rules that do not apply to `currentProfile` but become applicable under simulated values.
+ */
 export function simulateGrowthDiff(
   currentProfile: BusinessProfile,
   simulatedWorkers: number,
@@ -230,6 +252,12 @@ function formatIsoUtcDate(year: number, month1Based: number, day: number): strin
   return `${year}-${m}-${d}`;
 }
 
+/**
+ * Converts a UTC/system instant into a UTC midnight `Date` matching the calendar date in `Asia/Kolkata` (IST).
+ *
+ * @param instant - Reference instant to project into IST calendar date (defaults to current time).
+ * @returns UTC midnight `Date` corresponding to the `Asia/Kolkata` calendar date.
+ */
 export function getIstReferenceDate(instant: Date = new Date()): Date {
   const safeInstant =
     instant instanceof Date && !Number.isNaN(instant.getTime())
@@ -260,6 +288,15 @@ export function getIstReferenceDate(instant: Date = new Date()): Date {
   );
 }
 
+/**
+ * Computes upcoming recurring statutory deadlines within `daysAhead` of `now`, sorted soonest-first.
+ * Pure function: never calls `new Date()` internally so tests and SSR stay deterministic.
+ *
+ * @param rules - Rules to inspect for recurring deadlines.
+ * @param now - Reference date (treated by its UTC calendar year/month/day).
+ * @param daysAhead - Inclusive lookahead window in days (defaults to 30).
+ * @returns Sorted list of upcoming deadlines falling within `[0, daysAhead]` days.
+ */
 export function getUpcomingDeadlines(
   rules: ComplianceRule[],
   now: Date,
@@ -480,6 +517,13 @@ const KEYWORD_RULE_MATCHERS: KeywordRuleMatcher[] = [
   },
 ];
 
+/**
+ * Performs deterministic multilingual (English, Hindi, Marathi) keyword fallback triage when Gemini is unavailable.
+ *
+ * @param text - Sanitized circular or notice text to scan for statutory keywords.
+ * @param profile - Optional workshop profile used to calibrate `impactLevel` (`high` vs `medium`).
+ * @returns Schema-valid `TriageResult` with `source: "keyword"` and trilingual summaries.
+ */
 export function keywordTriage(
   text: string,
   profile?: BusinessProfile

@@ -11,12 +11,14 @@ import type {
   WorkshopPreset,
 } from "@/types/compliance";
 
+/** Complete UI string catalog structure required for every supported language bundle. */
 export interface TranslationBundle {
   header: {
     brand: string;
     subtitle: string;
     badge: string;
     languageLabel: string;
+    skipToMain: string;
   };
   tabs: {
     tablistAria: string;
@@ -283,6 +285,7 @@ export interface TranslationBundle {
   };
 }
 
+/** Full UI translation dictionaries keyed by `SupportedLanguage` (`en`, `hi`, `mr`). */
 export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
   en: {
     header: {
@@ -290,6 +293,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       subtitle: "Plain-language compliance co-pilot for small manufacturing workshops",
       badge: "Industries • Maharashtra MSME",
       languageLabel: "Interface & AI Language",
+      skipToMain: "Skip to main content",
     },
     tabs: {
       tablistAria: "Compliance workspace sections",
@@ -651,6 +655,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       subtitle: "छोटी विनिर्माण कार्यशालाओं के लिए सरल भाषा अनुपालन सह-पायलट",
       badge: "उद्योग • महाराष्ट्र एमएसएमई",
       languageLabel: "इंटरफ़ेस और AI भाषा",
+      skipToMain: "मुख्य सामग्री पर जाएं",
     },
     tabs: {
       tablistAria: "अनुपालन कार्यक्षेत्र अनुभाग",
@@ -1012,6 +1017,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       subtitle: "लहान उत्पादन कारखान्यांसाठी सोप्या भाषेतील अनुपालन सह-पायलट",
       badge: "उद्योग • महाराष्ट्र एमएसएमई",
       languageLabel: "इंटरफेस आणि AI भाषा",
+      skipToMain: "मुख्य मजकुरावर जा",
     },
     tabs: {
       tablistAria: "अनुपालन कार्यक्षेत्र विभाग",
@@ -1369,6 +1375,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
   },
 };
 
+/** Header and quick-toggle language selector options (`EN`, `हिंदी`, `मराठी`). */
 export const LANGUAGE_OPTIONS: Array<{
   code: SupportedLanguage;
   label: string;
@@ -1379,6 +1386,7 @@ export const LANGUAGE_OPTIONS: Array<{
   { code: "mr", label: "मराठी", shortLabel: "मरा" },
 ];
 
+/** Localized statutory rule copy returned for display in the dashboard and exports. */
 export interface LocalizedRuleCopy {
   name: string;
   plainExplanation: string;
@@ -1386,6 +1394,7 @@ export interface LocalizedRuleCopy {
   verifyNote: string;
 }
 
+/** Hindi and Marathi translations for every compliance rule ID in `COMPLIANCE_RULES`. */
 export const RULE_TRANSLATIONS: Record<
   string,
   Record<Exclude<SupportedLanguage, "en">, LocalizedRuleCopy>
@@ -1644,6 +1653,13 @@ export const RULE_TRANSLATIONS: Record<
   },
 };
 
+/**
+ * Returns localized rule copy (`name`, `plainExplanation`, `documentType`, `verifyNote`) for the requested language.
+ *
+ * @param rule - Base English `ComplianceRule` entry.
+ * @param lang - Requested UI language (`en`, `hi`, or `mr`).
+ * @returns Localized rule copy object.
+ */
 export function getLocalizedRule(
   rule: ComplianceRule,
   lang: SupportedLanguage
@@ -1662,6 +1678,14 @@ export function getLocalizedRule(
   };
 }
 
+/**
+ * Translates an evaluated rule's threshold distance note into English, Hindi, or Marathi.
+ *
+ * @param evaluated - Evaluated rule record with English `distanceNote`.
+ * @param profile - Active workshop profile providing current worker/turnover counts.
+ * @param lang - Requested UI language (`en`, `hi`, or `mr`).
+ * @returns Localized human-readable applicability/threshold distance note.
+ */
 export function getLocalizedDistanceNote(
   evaluated: EvaluatedRule,
   profile: BusinessProfile,
@@ -1774,11 +1798,13 @@ export function getLocalizedDistanceNote(
     : "सूट (व्हाईट श्रेणी; ग्रीन श्रेणीपासून पुढे लागू)";
 }
 
+/** Localized title and body text for a sample government circular card. */
 export interface LocalizedCircularCopy {
   title: string;
   body: string;
 }
 
+/** Hindi and Marathi translations for all preloaded illustrative sample circulars. */
 export const SAMPLE_CIRCULAR_TRANSLATIONS: Record<
   string,
   Record<Exclude<SupportedLanguage, "en">, LocalizedCircularCopy>
@@ -1835,6 +1861,13 @@ export const SAMPLE_CIRCULAR_TRANSLATIONS: Record<
   },
 };
 
+/**
+ * Returns localized title and body text for a preloaded sample circular.
+ *
+ * @param circular - Sample circular definition.
+ * @param lang - Requested UI language (`en`, `hi`, or `mr`).
+ * @returns Localized circular title and body.
+ */
 export function getLocalizedSampleCircular(
   circular: CircularNotification,
   lang: SupportedLanguage
@@ -1851,6 +1884,7 @@ export function getLocalizedSampleCircular(
   };
 }
 
+/** Hindi and Marathi translations for the 3 MIDC workshop preset cards. */
 export const PRESET_TRANSLATIONS: Record<
   string,
   Record<Exclude<SupportedLanguage, "en">, { label: string; description: string }>
@@ -1893,6 +1927,13 @@ export const PRESET_TRANSLATIONS: Record<
   },
 };
 
+/**
+ * Returns localized label and description for a workshop preset card.
+ *
+ * @param preset - Workshop preset definition.
+ * @param lang - Requested UI language (`en`, `hi`, or `mr`).
+ * @returns Localized preset label and description.
+ */
 export function getLocalizedPreset(
   preset: WorkshopPreset,
   lang: SupportedLanguage
@@ -1915,6 +1956,13 @@ const MONTH_ABBR: Record<SupportedLanguage, string[]> = {
   mr: ["जाने", "फेब्रु", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑग", "सप्टें", "ऑक्टो", "नोव्हें", "डिसें"],
 };
 
+/**
+ * Formats an ISO `YYYY-MM-DD` due date string using localized short month names.
+ *
+ * @param isoDate - ISO calendar date string (`YYYY-MM-DD`).
+ * @param lang - Target UI language (`en`, `hi`, or `mr`).
+ * @returns Human-readable date string (e.g., `"15 Dec 2026"`), or original input if malformed.
+ */
 export function formatDueDate(
   isoDate: string,
   lang: SupportedLanguage
@@ -2009,6 +2057,13 @@ const VALIDATION_ERROR_TRANSLATIONS: Record<
   },
 };
 
+/**
+ * Translates a canonical English validation error message from `lib/validators.ts` into `hi` or `mr`.
+ *
+ * @param message - English validation error string.
+ * @param lang - Target UI language (`en`, `hi`, or `mr`).
+ * @returns Localized validation error message, falling back to `message` if unmapped.
+ */
 export function localizeValidationError(
   message: string,
   lang: SupportedLanguage

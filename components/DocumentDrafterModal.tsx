@@ -63,6 +63,7 @@ export function DocumentDrafterModal({
   const t = TRANSLATIONS[language];
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const pressedOutsideRef = useRef(false);
+  const copyTimerRef = useRef<number | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +131,14 @@ export function DocumentDrafterModal({
     [profile, language, t.modal.networkError, t.modal.requestFailed]
   );
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   // Manage native <dialog> open/close lifecycle & fetch on rule open
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -179,7 +188,10 @@ export function DocumentDrafterModal({
         `${result.documentText}\n\n---\n${result.disclaimer}`
       );
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
@@ -312,8 +324,9 @@ export function DocumentDrafterModal({
               </div>
             )}
 
-            {!loading && result && (
-              <>
+            <div aria-live="polite">
+              {!loading && result && (
+                <>
                 {/* Language mismatch regenerate bar */}
                 {result.language !== language && (
                   <div className="no-print flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-950">
@@ -398,8 +411,9 @@ export function DocumentDrafterModal({
                     {renderHighlightedText(result.documentText)}
                   </pre>
                 </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
 
           {/* Modal Footer Actions (hidden on print) */}

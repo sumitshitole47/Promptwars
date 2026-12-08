@@ -1,17 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { BellRing, LayoutDashboard, TrendingUp } from "lucide-react";
 import {
   CircularWatcher,
   type CircularTriageCallbackPayload,
 } from "@/components/CircularWatcher";
 import { ComplianceDashboard } from "@/components/ComplianceDashboard";
-import { DocumentDrafterModal } from "@/components/DocumentDrafterModal";
 import { GrowthSimulator } from "@/components/GrowthSimulator";
 import { Header } from "@/components/Header";
 import { NotificationCenter } from "@/components/NotificationCenter";
 import { ProfilePanel } from "@/components/ProfilePanel";
+
+const DocumentDrafterModal = dynamic(
+  () =>
+    import("@/components/DocumentDrafterModal").then(
+      (mod) => mod.DocumentDrafterModal
+    ),
+  { ssr: false }
+);
 import {
   evaluateCompliance,
   getIstReferenceDate,
@@ -346,9 +354,12 @@ export function NiyamSetuApp() {
 
   function handleApplyAndViewDashboard() {
     setActiveTab("dashboard");
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.requestAnimationFrame(() => {
       workspaceTabsRef.current?.scrollIntoView({
-        behavior: "smooth",
+        behavior: prefersReducedMotion ? "auto" : "smooth",
         block: "start",
       });
     });
@@ -379,6 +390,13 @@ export function NiyamSetuApp() {
   return (
     <>
       <div className="no-print flex min-h-screen flex-col bg-slate-50 text-slate-900">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-indigo-900"
+        >
+          {t.header.skipToMain}
+        </a>
+
         <Header
           language={language}
           onLanguageChange={setLanguage}
@@ -387,7 +405,11 @@ export function NiyamSetuApp() {
           onOpenNotifications={() => setNotificationsOpen(true)}
         />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 outline-none sm:px-6 lg:px-8"
+        >
           <ProfilePanel
             profile={profile}
             language={language}
@@ -490,12 +512,14 @@ export function NiyamSetuApp() {
         onNavigateTab={setActiveTab}
       />
 
-      <DocumentDrafterModal
-        rule={draftingRule}
-        profile={profile}
-        language={language}
-        onClose={() => setDraftingRule(null)}
-      />
+      {draftingRule !== null && (
+        <DocumentDrafterModal
+          rule={draftingRule}
+          profile={profile}
+          language={language}
+          onClose={() => setDraftingRule(null)}
+        />
+      )}
     </>
   );
 }

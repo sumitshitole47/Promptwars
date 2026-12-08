@@ -209,7 +209,8 @@ describe("i18n completeness and pure display helpers", () => {
         expect(label.trim().length).toBeGreaterThan(0);
       }
 
-      // Phase 7 translation coverage: UX polish keys
+      // Phase 7 translation coverage: UX polish & accessibility keys
+      expect(TRANSLATIONS[lang].header.skipToMain.trim().length).toBeGreaterThan(0);
       expect(profile.applyAndViewDashboard.trim().length).toBeGreaterThan(0);
       expect(dashboard.pendingScoreHint.trim().length).toBeGreaterThan(0);
       expect(dashboard.dateUnverified.trim().length).toBeGreaterThan(0);

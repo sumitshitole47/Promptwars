@@ -5,6 +5,7 @@ import type {
   SupportedLanguage,
 } from "@/types/compliance";
 
+/** Mandatory responsible-AI legal verification notice attached to every drafted document. */
 export const DRAFT_DISCLAIMER =
   "AI-assisted draft. Verify with a CA/legal advisor before filing.";
 
@@ -227,6 +228,15 @@ function getRuleSpecificContent(
   }
 }
 
+/**
+ * Generates a deterministic, pre-filled statutory draft template when Gemini is unavailable or rate-limited.
+ * Automatically pre-fills `proprietorName` and `udyamNumber` when supplied and omits them from `missingFields`.
+ *
+ * @param rule - Target statutory compliance rule to draft paperwork for.
+ * @param profile - Validated workshop profile used to pre-fill establishment fields.
+ * @param language - Target output language (`en`, `hi`, or `mr`).
+ * @returns Structured `DraftDocumentResult` with `[FILL: ...]` markers, checklist, and disclaimer.
+ */
 export function buildFallbackDraft(
   rule: ComplianceRule,
   profile: BusinessProfile,

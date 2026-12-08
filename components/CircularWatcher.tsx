@@ -15,7 +15,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { evaluateCompliance, isRuleApplicable } from "@/lib/complianceEngine";
+import { evaluateCompliance } from "@/lib/complianceEngine";
 import {
   getLocalizedRule,
   getLocalizedSampleCircular,
@@ -27,7 +27,7 @@ import {
   buildCircularImpactBrief,
   type ProfileDriver,
 } from "@/lib/insightHelpers";
-import { COMPLIANCE_RULES, SAMPLE_CIRCULARS } from "@/lib/rulesData";
+import { SAMPLE_CIRCULARS } from "@/lib/rulesData";
 import { validateCircularText } from "@/lib/validators";
 import type {
   BusinessProfile,
@@ -82,6 +82,11 @@ export function CircularWatcher({
     const ev = evaluateCompliance(profile);
     return [...ev.applicable, ...ev.exempt];
   }, [profile]);
+
+  const evaluatedById = useMemo(
+    () => new Map(evaluatedRules.map((item) => [item.rule.id, item])),
+    [evaluatedRules]
+  );
 
   const impactBrief = useMemo(() => {
     if (!result) return null;
@@ -424,10 +429,10 @@ export function CircularWatcher({
             ) : (
               <ul className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {result.affectedRuleIds.map((ruleId) => {
-                  const rule = COMPLIANCE_RULES.find((r) => r.id === ruleId);
-                  if (!rule) return null;
+                  const evaluated = evaluatedById.get(ruleId);
+                  if (!evaluated) return null;
+                  const { rule, applies: applicable } = evaluated;
                   const localizedRule = getLocalizedRule(rule, language);
-                  const applicable = isRuleApplicable(rule, profile);
                   return (
                     <li
                       key={rule.id}

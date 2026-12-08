@@ -3,9 +3,11 @@ import { sanitizeText } from "@/lib/validators";
 import type { SupportedLanguage, TriageResult } from "@/types/compliance";
 
 // Server-only module: never import from "use client" components.
+/** Active Gemini model name configured via `GEMINI_MODEL`, defaulting to `gemini-3.5-flash-lite`. */
 export const MODEL_NAME =
   process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
+/** Normalized error category returned by `classifyAiError` without leaking raw secrets or stack details. */
 export type AiErrorCategory =
   | "rate-limit"
   | "overloaded"
@@ -26,6 +28,13 @@ const MAX_MISSING_FIELDS = 20;
 const MAX_MISSING_FIELD_LENGTH = 100;
 const DEFAULT_MAX_BODY_BYTES = 20 * 1024;
 
+/**
+ * Reads and parses a JSON object request body while enforcing a byte-size ceiling.
+ *
+ * @param request - Incoming HTTP `Request`.
+ * @param maxBytes - Maximum permitted UTF-8 body size in bytes (defaults to 20 KB).
+ * @returns Parsed JSON plain object, or an error descriptor with status `400` or `413`.
+ */
 export async function parseJsonBodyWithLimit(
   request: Request,
   maxBytes = DEFAULT_MAX_BODY_BYTES
@@ -82,6 +91,11 @@ export async function parseJsonBodyWithLimit(
   return { ok: true, data: parsed };
 }
 
+/**
+ * Instantiates a server-side `GoogleGenAI` client when `GEMINI_API_KEY` is configured.
+ *
+ * @returns Configured `GoogleGenAI` instance, or `null` if `GEMINI_API_KEY` is unset/empty.
+ */
 export function getAiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -94,6 +108,13 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/**
+ * Wraps untrusted user text inside XML-style delimiters after stripping any injected closing tags in a fixed-point loop.
+ *
+ * @param tag - Delimiter tag name (e.g., `"UNTRUSTED_CIRCULAR_TEXT"`).
+ * @param text - Raw untrusted string data.
+ * @returns Tag-delimited payload safe for inclusion as data inside LLM prompts.
+ */
 export function wrapUntrusted(tag: string, text: string): string {
   const safeTag = tag.trim() || "UNTRUSTED_DATA";
   const closingTagPattern = new RegExp(
@@ -112,6 +133,12 @@ export function wrapUntrusted(tag: string, text: string): string {
   return `<${safeTag}>\n${cleaned.trim()}\n</${safeTag}>`;
 }
 
+/**
+ * Parses JSON from raw model output, stripping optional Markdown code fences if present.
+ *
+ * @param raw - Raw text returned by the Gemini API.
+ * @returns Parsed JSON value, or `null` if empty or invalid JSON.
+ */
 export function extractJson(raw: string): unknown | null {
   if (typeof raw !== "string") {
     return null;
@@ -152,6 +179,12 @@ function readNumericStatus(obj: Record<string, unknown>): number | null {
   return null;
 }
 
+/**
+ * Classifies an upstream AI SDK or fetch error into a safe diagnostic category without logging secrets.
+ *
+ * @param err - Caught error object or status payload.
+ * @returns Normalized `AiErrorCategory` (`rate-limit`, `overloaded`, `auth`, `timeout`, or `unknown`).
+ */
 export function classifyAiError(err: unknown): AiErrorCategory {
   if (err === null || err === undefined) {
     return "unknown";
@@ -238,6 +271,13 @@ export function classifyAiError(err: unknown): AiErrorCategory {
   return "unknown";
 }
 
+/**
+ * Executes an async AI call with a single retry after `retryDelayMs` when transient HTTP 503 (`overloaded`) occurs.
+ *
+ * @param runAttempt - Callback invoking the underlying model call.
+ * @param retryDelayMs - Delay before the single retry attempt in milliseconds (defaults to `700`).
+ * @returns Resolved result of the first or retried attempt.
+ */
 export async function generateWith503Retry<T>(
   runAttempt: () => Promise<T>,
   retryDelayMs = 700
@@ -253,6 +293,13 @@ export async function generateWith503Retry<T>(
   }
 }
 
+/**
+ * Validates and sanitizes parsed JSON from `/api/triage-circular` against known statutory rule IDs.
+ *
+ * @param raw - Unknown parsed JSON payload from Gemini.
+ * @param knownRuleIds - Authoritative list of rule IDs from `COMPLIANCE_RULES`.
+ * @returns Validated `TriageResult` with `source: "ai"`, or `null` if schema validation fails.
+ */
 export function validateTriageOutput(
   raw: unknown,
   knownRuleIds: string[]
@@ -317,6 +364,12 @@ export function validateTriageOutput(
   };
 }
 
+/**
+ * Validates and sanitizes parsed JSON from `/api/draft-document`, enforcing text and checklist item caps.
+ *
+ * @param raw - Unknown parsed JSON payload from Gemini.
+ * @returns Sanitized `documentText` and `missingFields`, or `null` if invalid.
+ */
 export function validateDraftOutput(
   raw: unknown
 ): { documentText: string; missingFields: string[] } | null {

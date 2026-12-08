@@ -5,6 +5,7 @@ import type {
   WorkshopPreset,
 } from "@/types/compliance";
 
+/** Numeric severity ordering for MPCB pollution categories (White=0 through Red=3). */
 export const POLLUTION_RANK: Record<PollutionCategory, number> = {
   white: 0,
   green: 1,
@@ -12,6 +13,7 @@ export const POLLUTION_RANK: Record<PollutionCategory, number> = {
   red: 3,
 };
 
+/** Master catalog of 14 Maharashtra MSME statutory compliance rules and verification metadata. */
 export const COMPLIANCE_RULES: ComplianceRule[] = [
   {
     id: "osh-establishment-reg",
@@ -292,6 +294,7 @@ export const COMPLIANCE_RULES: ComplianceRule[] = [
   },
 ];
 
+/** Three representative Maharashtra MIDC workshop presets for zero-friction onboarding. */
 export const WORKSHOP_PRESETS: WorkshopPreset[] = [
   {
     id: "preset-bhosari",
@@ -349,6 +352,7 @@ export const WORKSHOP_PRESETS: WorkshopPreset[] = [
   },
 ];
 
+/** Five clearly labelled illustrative circular notifications with precomputed trilingual triage results. */
 export const SAMPLE_CIRCULARS: CircularNotification[] = [
   {
     id: "sample-wage-ceiling",

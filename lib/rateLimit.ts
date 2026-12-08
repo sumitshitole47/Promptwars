@@ -1,4 +1,6 @@
+/** Maximum allowed requests per IP per route within `RATE_LIMIT_WINDOW_MS`. */
 export const RATE_LIMIT_MAX = 20;
+/** Fixed rate-limit window duration in milliseconds (60 seconds). */
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 
 const CLEANUP_THRESHOLD = 250;
@@ -9,6 +11,7 @@ interface RateLimitEntry {
   resetAt: number;
 }
 
+/** Result returned by `checkRateLimit` describing allowance, remaining quota, and retry delay. */
 export interface RateLimitResult {
   allowed: boolean;
   remaining: number;
@@ -34,6 +37,12 @@ function pruneExpiredEntries(now: number): void {
   }
 }
 
+/**
+ * Extracts a sanitized client IP identifier from forwarding headers (`x-forwarded-for`, `x-real-ip`).
+ *
+ * @param request - Incoming HTTP `Request` object.
+ * @returns First trimmed IP token (capped at 100 chars), or `"unknown"` when absent.
+ */
 export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
@@ -45,6 +54,16 @@ export function getClientIp(request: Request): string {
   return "unknown";
 }
 
+/**
+ * Evaluates and updates the in-memory fixed-window rate limiter for a route+IP key.
+ * Periodically prunes expired keys to bound memory usage.
+ *
+ * @param key - Composite rate-limit bucket key (e.g., `"triage-circular:198.51.100.5"`).
+ * @param maxRequests - Maximum requests permitted in one window (defaults to `RATE_LIMIT_MAX`).
+ * @param windowMs - Window length in milliseconds (defaults to `RATE_LIMIT_WINDOW_MS`).
+ * @param now - Epoch timestamp in milliseconds (defaults to `Date.now()`).
+ * @returns Rate-limit allowance decision, remaining quota, and `retryAfterSeconds`.
+ */
 export function checkRateLimit(
   key: string,
   maxRequests = RATE_LIMIT_MAX,
@@ -88,6 +107,11 @@ export function checkRateLimit(
   };
 }
 
+/**
+ * Clears all in-memory rate-limit entries (intended for deterministic unit tests).
+ *
+ * @returns Nothing.
+ */
 export function resetRateLimitStore(): void {
   rateLimitStore.clear();
 }

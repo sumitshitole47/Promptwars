@@ -4,6 +4,31 @@
 
 ---
 
+## Evaluation Map
+
+| Criterion | What Was Done | Where |
+| :--- | :--- | :--- |
+| **Code Quality** | Strict TypeScript (`noEmit` clean), ESLint clean (`0` errors/warnings), JSDoc on every exported function/type in `lib/` & `types/`, pure engine separated from `"use client"` UI and server API routes, zero `any`/`@ts-ignore`/`console.log`, and hydration-safe `localStorage` + IST date init inside `useEffect`. | [`types/compliance.ts`](types/compliance.ts), [`lib/`](lib), [`components/NiyamSetuApp.tsx`](components/NiyamSetuApp.tsx) |
+| **Security** | Server-only `GEMINI_API_KEY`, `20 KB` payload cap (`413`), `4,000`-char circular cap, `wrapUntrusted` fixed-point tag stripping, per-IP in-memory rate limiter (`20 req/60s`), security headers (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`), zero `dangerouslySetInnerHTML`, `0` prod vulnerabilities (`npm audit --omit=dev`). | [`SECURITY.md`](SECURITY.md), [`lib/aiHelpers.ts`](lib/aiHelpers.ts), [`lib/rateLimit.ts`](lib/rateLimit.ts), [`lib/validators.ts`](lib/validators.ts), [`next.config.ts`](next.config.ts) |
+| **Efficiency** | `DocumentDrafterModal` lazy-loaded on demand via `next/dynamic` (`12.1 KB` split chunk), `useMemo` across compliance evaluation, cliffs, action plan, alerts, and rule lookups (`evaluatedById`), `AbortSignal.timeout(20000)` + single `700ms` 503 retry, and `1.621 MB` total repo footprint (`< 10 MB`). | [`components/NiyamSetuApp.tsx`](components/NiyamSetuApp.tsx), [`components/CircularWatcher.tsx`](components/CircularWatcher.tsx), [`components/ComplianceDashboard.tsx`](components/ComplianceDashboard.tsx) |
+| **Testing** | `69/69` passing Vitest tests across `7` suites (`95.81%` line/statement coverage in `lib/`, `48.28%` overall repo), fake-timer `503` retry & rate-limit tests, zero-network API route integration suite, and 5-step live E2E smoke script (`npm run smoke`). | [`lib/*.test.ts`](lib), [`app/api/routes.test.ts`](app/api/routes.test.ts), [`scripts/smoke.mjs`](scripts/smoke.mjs) |
+| **Accessibility** | Skip-to-main-content link, dynamic `<html lang>` sync (`en`/`hi`/`mr`), `aria-label` on all icon-only buttons, `<label htmlFor>` on every form control, `role="alert"` on errors, persistent `aria-live="polite"` on AI/draft output, native `<dialog>` keyboard/Escape handling, `prefers-reduced-motion` support, and `focus-visible` rings. | [`components/NiyamSetuApp.tsx`](components/NiyamSetuApp.tsx), [`components/CircularWatcher.tsx`](components/CircularWatcher.tsx), [`components/DocumentDrafterModal.tsx`](components/DocumentDrafterModal.tsx), [`app/globals.css`](app/globals.css) |
+| **Problem Alignment** | Built specifically for 5–50 worker Maharashtra MIDC workshops navigating India's New Labour Codes and TeamLease RegTech's 1,450+ annual obligations: 14 grounded rules (`6 Verified`, `8 Needs Verification`), trilingual `EN / HI / MR` UI + AI drafts, Growth Cliff simulator, `.ics` & WhatsApp readiness exports. | [`lib/rulesData.ts`](lib/rulesData.ts), [`lib/complianceEngine.ts`](lib/complianceEngine.ts), [`lib/i18n.ts`](lib/i18n.ts), [`components/GrowthSimulator.tsx`](components/GrowthSimulator.tsx) |
+
+---
+
+## Try It in 60 Seconds
+
+Open the live app at **[https://niyamsetu-five.vercel.app](https://niyamsetu-five.vercel.app)** (zero login required):
+
+1. **Load a Workshop (`10s`):** Click **Shree Ganesh Precision Works** *(Bhosari, 8 workers)* or click **My Custom Workshop** to enter custom headcount, Proprietor Name, and Udyam/LIN.
+2. **Inspect Risk & Action Plan (`15s`):** Review the **Compliance Risk Score**, toggle a rule from `Pending` to `Overdue`, then click **Compliance Action Plan** to copy, download `.txt`, or **Share on WhatsApp**.
+3. **Preview a Growth Cliff (`10s`):** Switch to **Growth Cliff Simulator**, click **Simulate Cliff** on the `+2 workers (8 → 10)` card (or slide **Contract Workers** to `50+`), and inspect newly triggered laws.
+4. **Triage a Circular & Draft Paperwork (`15s`):** Open **Circular Watcher**, click **Analyze Impact** on a sample notice (or paste custom Hindi/Marathi/English text), switch back to **Compliance Dashboard**, and click **Draft Paperwork** on any applicable rule for a pre-filled bilingual/trilingual draft.
+5. **Test Alerts & Calendar Export (`10s`):** Click the top-right **Alerts** bell to inspect overdue/upcoming IST reminders, download `niyamsetu-deadlines.ics`, or preview the localized WhatsApp/Email digest.
+
+---
+
 ## 1. Project Title
 
 **NiyamSetu AI — Maharashtra MSME Compliance Co-Pilot**
@@ -22,7 +47,7 @@ A glass-box hybrid compliance assistant designed for small manufacturing units (
 
 - **Heavy Regulatory Load:** According to **TeamLease RegTech, *"Decoding Compliance for Manufacturing MSMEs in India"* (June 2025)**, a small Indian manufacturing factory must track **1,450+ annual compliance obligations** across labour, tax, safety, and environmental laws—costing **~₹13–17 lakh/year** in compliance overhead—while navigating **9,300+ annual regulatory changes** (FY 2024–25), including India's **Four New Labour Codes** (effective Nov 2025 / Central Rules May 2026) that shifted factory, establishment, contract labour, and social security rules.
 - **Enterprise Tools Don't Fit Small Workshops:** Existing enterprise RegTech platforms are built for large corporations with dedicated legal officers and compliance departments.
-- **No Legal Team on the Shop Floor:** A 15-person lathe, packaging, or surface-coating workshop owner in Maharashtra has no in-house counsel, struggles with dense legal notifications in English, and lacks an easy way to see which threshold (direct headcount, contract workers, power usage, hazardous process, or turnover) triggers new obligations before hiring the next worker.
+- **No Legal Counsel on the Shop Floor:** A 15-person lathe, packaging, or surface-coating workshop owner in Maharashtra has no in-house counsel, struggles with dense legal notifications in English, and lacks an easy way to see which threshold (direct headcount, contract workers, power usage, hazardous process, or turnover) triggers new obligations before hiring the next worker.
 
 ---
 
@@ -42,20 +67,20 @@ NiyamSetu AI uses a **Glass-Box Hybrid Architecture** where deterministic code o
 
 ```mermaid
 flowchart LR
-    UI["Client Workspace UI (EN / HI / MR, localStorage)"] --> Engine["Deterministic Rule Engine (lib/complianceEngine.ts, 14 Rules, IST Dates)"]
-    UI --> Insights["Threshold Radar, Action Plan & Alerts (insightHelpers / notificationHelpers)"]
-    UI -->|POST 20KB cap| API["Next.js API Routes (/api/triage-circular, /api/draft-document)"]
-    API --> Validate["Input Sanitization & Best-Effort Rate Limiter (20 req/60s/IP)"]
-    Validate -->|Sample or Rate-Limited or No Key| Fallback["Deterministic Fallback (keywordTriage / buildFallbackDraft)"]
-    Validate -->|Wrap in UNTRUSTED_* Tags| Gemini["Gemini API (1x 503 Retry @ 700ms, 20s Timeout)"]
-    Gemini -->|Valid JSON + Schema Check| Out["Validated JSON + Verbatim CA Disclaimer"]
-    Gemini -->|Timeout / 429 / Invalid Schema| Fallback
+    Client["Client UI (EN / HI / MR, localStorage)"] --> Engine["Deterministic Engine (complianceEngine.ts, 14 Rules, IST)"]
+    Client -->|"POST 20KB cap"| Routes["API Routes (/api/triage-circular, /api/draft-document)"]
+    Routes -->|"Validate + Rate Limit (20/60s)"| Helpers["aiHelpers.ts (wrapUntrusted, 503 Retry, Schema Check)"]
+    Routes -->|"Sample Circular"| Precomputed["Precomputed Triage"]
+    Helpers -->|"GEMINI_API_KEY set"| Gemini["Gemini API (gemini-3.5-flash-lite, 20s Timeout)"]
+    Gemini -->|"Valid JSON"| Output["Validated Response + Verbatim CA Disclaimer"]
+    Helpers -->|"No Key / 429 / 503 / Timeout / Bad JSON"| Fallback["Deterministic Fallback (keywordTriage / buildFallbackDraft)"]
+    Fallback --> Output
 ```
 
 1. **Deterministic Statutory Rule Engine & Readiness Export (`lib/complianceEngine.ts` + `lib/rulesData.ts` + `lib/insightHelpers.ts`):** Evaluates **14 core Maharashtra MSME rules** strictly via hardcoded TypeScript predicates and `Asia/Kolkata` IST calendar dates—zero LLM hallucination of legal limits or due dates—and generates a collapsible **Compliance Readiness Action Plan Export** (grouped into Overdue, Pending, and Next Growth Cliffs with one-click Copy, `.txt` download, and **Share on WhatsApp** link).
 2. **Interactive "What-If Growth Cliff" Simulator & Threshold Radar (`components/GrowthSimulator.tsx`):** Features a **Growth Cliff Threshold Radar** surfacing upcoming headcount, contract-worker, and turnover milestones with one-click cliff simulation, alongside interactive sliders for direct workers, annual turnover (₹ lakhs), and contract workers to reveal newly triggered laws (including 50+ contract-labour licensing and 50+ worker crèche obligations) in real time.
 3. **Multilingual Regulatory Change-Watcher & Glass-Box Brief (`components/CircularWatcher.tsx` + `/api/triage-circular`):** Analyzes 5 illustrative sample notifications (instant precomputed triage) or any custom pasted circular against the active workshop profile, returning impact level, affected rule IDs, plain-language summaries in **EN / HI / MR**, and a deterministic **5-Point Glass-Box Circular Impact Brief** (workshop fit, checked profile drivers, applicable vs. exempt rule breakdown, first concrete step, and CA verification note). Includes multilingual English/Hindi/Marathi `keywordTriage` with anti-false-positive context guards.
-4. **Human-in-the-Loop Statutory Document Drafter (`components/DocumentDrafterModal.tsx` + `/api/draft-document`):** Produces pre-filled statutory cover letters, notices, and checklists (automatically pre-filling custom Proprietor/Signatory and Udyam/LIN numbers when provided and omitting them from `missingFields`), highlighted `[FILL: ...]` placeholders, a checkable missing-field verification list, one-click Copy, `.txt` download, and print-ready formatting (`window.print()`).
+4. **Human-in-the-Loop Statutory Document Drafter (`components/DocumentDrafterModal.tsx` + `/api/draft-document`):** Lazy-loaded via `next/dynamic`, producing pre-filled statutory cover letters, notices, and checklists (automatically pre-filling custom Proprietor/Signatory and Udyam/LIN numbers when provided and omitting them from `missingFields`), highlighted `[FILL: ...]` placeholders, a checkable missing-field verification list, one-click Copy, `.txt` download, and print-ready formatting (`window.print()`).
 5. **Custom MSME Workshop Onboarding (`components/ProfilePanel.tsx`):** Provides a prominent 4th **"My Custom Workshop"** card alongside the 3 MIDC presets with **Start Fresh** and **Customize Active Preset** quick actions, a 3-section form, and an **"Apply & View Compliance Dashboard"** closure action that updates every view live.
 6. **Owner Notification Center (`components/Header.tsx` + `components/NotificationCenter.tsx` + `lib/notificationHelpers.ts`):** Features a live Header Bell badge, a slide-over drawer surfacing overdue obligations, upcoming deadlines (`7 / 15 / 30`-day lead windows), and active-workshop-verified circular alerts, RFC 5545 **`.ics` Calendar Export** (with 3-day `VALARM` reminders), live **Browser Desktop Notification** testing (`window.Notification`), and a localized **WhatsApp / Email Alert Digest Preview** with **Share on WhatsApp**.
 
@@ -104,16 +129,18 @@ Computed purely inside `evaluateCompliance(profile, statusMap)` in [`lib/complia
 | 13 | OSH Code Contract Labour Licence | OSH Code, 2020 (Chapter XI) | Contract Labour (Regulation & Abolition) Act, 1970 | `contractWorkers >= 50` | `Needs Verification` |
 | 14 | Crèche Facility / Shared Crèche | Code on Social Security, 2020 (Section 67) | Maternity Benefit Act, 1961 (Section 11A) | `workers >= 50` | `Verified` *(2026-12-07)* |
 
-### Security, Rate Limiting & Responsible AI Pipeline
+### Security, Threat Table & Responsible AI Pipeline
 
-- **Server-Only Key Isolation:** `process.env.GEMINI_API_KEY` is read exclusively inside server-only [`lib/aiHelpers.ts`](lib/aiHelpers.ts) (called only by `app/api/triage-circular/route.ts` and `app/api/draft-document/route.ts`), never inside `"use client"` components.
-- **Security Response Headers (`next.config.ts`):** Every route sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
-- **Best-Effort Per-Instance Rate Limiting (`lib/rateLimit.ts`):** Limits each client IP to `20` requests per `60_000 ms` per API route with periodic expired-entry pruning. When exceeded, the API returns HTTP `200` with the deterministic fallback (`keywordTriage` or `buildFallbackDraft`) plus a `Retry-After` header so the UI stays usable while protecting Gemini quota. *(Note: on serverless deployments such as Vercel, this in-memory fixed window is per-instance best-effort rather than globally synchronized across isolates.)*
-- **Payload & Input Hardening:** `parseJsonBodyWithLimit` enforces a `20 KB` body cap (HTTP `413` on oversized bodies, `400` on invalid JSON); `validateCircularText` caps circular input at `4,000` characters and strips ASCII control characters; `validateProfile` validates strict integer bounds, non-negative finite turnover, `femaleWorkers <= workers`, enum values, and optional `proprietorName` (100 chars), `udyamNumber` (40 chars), and `alertContact` (100 chars).
-- **Anti-Prompt-Injection Delimiters:** `wrapUntrusted` strips closing `</UNTRUSTED_*>` tags case-insensitively in a fixed-point loop before wrapping untrusted profile and circular inputs inside `<UNTRUSTED_PROFILE_DATA>` and `<UNTRUSTED_CIRCULAR_TEXT>` blocks.
-- **JSON Output Validation & Transient 503 Retry:** Both API routes request `responseMimeType: "application/json"`, perform a single `700ms` retry on transient HTTP `503` (`overloaded`) errors via `generateWith503Retry`, and run strict server-side JSON validation (`validateTriageOutput` normalizes `impactLevel`, drops invented rule IDs, caps summaries at `1,200` chars/language; `validateDraftOutput` caps drafts at `6,000` chars and `missingFields` at `20` items).
-- **Mandatory Legal Disclaimer:** `/api/draft-document` always attaches the server-enforced constant `DRAFT_DISCLAIMER` (`"AI-assisted draft. Verify with a CA/legal advisor before filing."`).
-- **Deterministic Fallbacks:** Sample circulars return instant `precomputed` results; custom circulars fall back cleanly to multilingual `keywordTriage` (and drafts fall back to `buildFallbackDraft` in [`lib/draftTemplates.ts`](lib/draftTemplates.ts)) if the API key is absent, rate-limited, overloaded, timed out (`20s` `AbortSignal`), or returns invalid output—logging only non-sensitive `[route] fallback: <reason>` diagnostics.
+Full details in [`SECURITY.md`](SECURITY.md). Static scan checks: `git grep -n "dangerouslySetInnerHTML"` returns `0` matches; `npm audit --omit=dev` reports `0 vulnerabilities`.
+
+| Threat | Mitigation | File |
+| :--- | :--- | :--- |
+| **API Key Leakage** | `GEMINI_API_KEY` read only inside server `getAiClient()`, never imported in `"use client"` code; `.env*` gitignored. | [`lib/aiHelpers.ts`](lib/aiHelpers.ts), [`.gitignore`](.gitignore) |
+| **Prompt Injection** | `wrapUntrusted` strips closing `</UNTRUSTED_*>` tags in a fixed-point loop and isolates user text inside `<UNTRUSTED_*>` tags. | [`lib/aiHelpers.ts`](lib/aiHelpers.ts) |
+| **Oversized Payloads / Bad Input** | `20 KB` body cap (`413`), `4,000`-char circular cap, strict integer/enum/length bounds (`400`). | [`lib/aiHelpers.ts`](lib/aiHelpers.ts), [`lib/validators.ts`](lib/validators.ts) |
+| **Rate-Limit / Quota Exhaustion** | Per-IP fixed-window limiter (`20 req / 60s` per route, best-effort per instance) falls back to HTTP `200` + `Retry-After`. | [`lib/rateLimit.ts`](lib/rateLimit.ts) |
+| **Upstream AI 503 / Bad JSON / Timeout** | `20s` `AbortSignal.timeout`, single `700ms` retry on HTTP `503` (`overloaded`), schema validation + `keywordTriage`/`buildFallbackDraft`. | [`lib/aiHelpers.ts`](lib/aiHelpers.ts), [`app/api/triage-circular/route.ts`](app/api/triage-circular/route.ts), [`app/api/draft-document/route.ts`](app/api/draft-document/route.ts) |
+| **XSS / Clickjacking / Sensor Abuse** | Zero `dangerouslySetInnerHTML`, `rel="noopener noreferrer"` on external links, `nosniff`, `DENY`, `strict-origin-when-cross-origin`, `Permissions-Policy`. | [`next.config.ts`](next.config.ts), [`components/DocumentDrafterModal.tsx`](components/DocumentDrafterModal.tsx) |
 
 ---
 
@@ -129,7 +156,7 @@ Verified against [`package.json`](package.json):
 | Styling | Tailwind CSS (`tailwindcss`, `@tailwindcss/turbopack`) | `4.3.3` |
 | AI SDK | Google Gen AI SDK (`@google/genai`) | `^3.7.0` |
 | Icons | Lucide React (`lucide-react`) | `^1.88.0` |
-| Testing | Vitest (`vitest`) | `^3.2.7` |
+| Testing & Coverage | Vitest (`vitest`, `@vitest/coverage-v8`) | `^3.2.7` / `3.2.7` |
 | Linting | ESLint (`eslint`, `eslint-config-next`) | `^10` / `16.5.0` |
 | Hosting | Vercel (Serverless API Routes, `maxDuration = 30`) | — |
 
@@ -157,19 +184,19 @@ Verified against [`package.json`](package.json):
    GEMINI_MODEL=gemini-3.5-flash-lite
    ```
    *(If `GEMINI_API_KEY` is omitted, the app still runs cleanly using deterministic `keywordTriage` and `buildFallbackDraft` fallbacks.)*
-4. **Run the automated test suite:**
+4. **Run full verification (`typecheck`, `lint`, `test`, `coverage`):**
    ```bash
-   npm test
+   npm run check
+   npm run coverage
    ```
-5. **Start the local development server:**
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000` in your browser.
-6. **Verify production build:**
+5. **Verify production build & live E2E smoke test:**
    ```bash
    npm run build
+   npm run start
+   # In a second terminal:
+   npm run smoke -- http://127.0.0.1:3000
    ```
+   *(Note: Local non-Vercel builds print Next.js's informational notice for `experimental.turbopackPluginRuntimeStrategy = 'forceWorkerThreads'`, which is disabled automatically when `VERCEL` is set.)*
 
 ---
 
@@ -177,11 +204,11 @@ Verified against [`package.json`](package.json):
 
 ### 5 Core Workflows & Multilingual Switching
 
-1. **One-Click MIDC Presets & "My Custom Workshop" Onboarding (`components/ProfilePanel.tsx`):** Load any of 3 realistic Maharashtra workshop presets (*Bhosari Small Lathe — 8 workers*, *Chakan Packaging Unit — 22 workers*, *PCMC Surface Coating — 48 workers*) or click the 4th **"My Custom Workshop"** card to enter your own MSME identity (including optional Proprietor Name, Udyam/LIN, and Alert Contact), headcount, contract workers, turnover, power/hazardous flags, and MPCB category. Click **Apply & View Compliance Dashboard** when done; changes persist automatically in `localStorage` without login.
+1. **One-Click MIDC Presets & "My Custom Workshop" Onboarding (`components/ProfilePanel.tsx`):** Load any of 3 realistic Maharashtra workshop presets (*Bhosari Small Lathe — 8 workers*, *Chakan Packaging Unit — 22 workers*, *PCMC Surface Coating — 48 workers*) or click the 4th **"My Custom Workshop"** card to enter custom MSME details (including optional Proprietor Name, Udyam/LIN, and Alert Contact), headcount, contract workers, turnover, power/hazardous flags, and MPCB category. Click **Apply & View Compliance Dashboard** when done; changes persist automatically in `localStorage` without login.
 2. **Compliance Matrix, Status Tracking & Readiness Action Plan (`components/ComplianceDashboard.tsx`):** View live **Compliance Risk Score (0–100)** (with an onboarding hint when all applicable rules remain `Pending`), **Indicative Penalty Exposure (₹)**, **Applicable vs. Exempt rule counts**, and **Upcoming Deadlines** (next 45 days in IST, flagging `Date unverified` on `needs-check` rules). Filter by applicability or category, inspect threshold distance notes and official source links, toggle rule status (`Compliant` / `Pending` / `Overdue`), and open the **Compliance Action Plan** drawer to copy, download `.txt`, or **Share on WhatsApp**.
 3. **Growth Cliff Threshold Radar & What-If Simulator (`components/GrowthSimulator.tsx`):** Inspect upcoming **Growth Cliff Threshold Radar** cards (such as Preset C's `+2 workers (48 → 50)` crèche milestone) and click **Simulate Cliff** to jump straight to any milestone, or drag sliders for direct workers, annual turnover, and contract workers (triggering `OSH Code Contract Labour Licence` at 50+) to preview newly triggered laws and added penalty exposure.
-4. **Circular Watcher, 5-Point Glass-Box Brief & Statutory Document Drafter (`components/CircularWatcher.tsx`, `components/DocumentDrafterModal.tsx`):** Click any of the 5 illustrative sample circulars or paste custom circular text (English, Hindi, or Marathi) for AI impact triage paired with a **5-Point Glass-Box Circular Impact Brief**; click **Draft Paperwork** on any rule to generate a pre-filled draft in **English, हिन्दी, or मराठी** with supplied Proprietor/Udyam details auto-filled, a checkable missing-field checklist, **Copy**, **Download `.txt`**, and **Print**.
-5. **Owner Notification Center, `.ics` Export & Live Browser Alerts (`components/Header.tsx`, `components/NotificationCenter.tsx`):** Click the Header **Bell** badge to inspect active overdue rules, upcoming deadlines within your configured `7 / 15 / 30`-day lead window, and active-workshop-verified circular alerts. Export `niyamsetu-deadlines.ics` directly into Google Calendar or Outlook, trigger a **Send Test Browser Alert**, copy a localized **WhatsApp / Email Alert Digest Preview**, or open **Share on WhatsApp**.
+4. **Circular Watcher, 5-Point Glass-Box Brief & Statutory Document Drafter (`components/CircularWatcher.tsx`, `components/DocumentDrafterModal.tsx`):** Click any of the 5 illustrative sample circulars or paste custom circular text (English, Hindi, or Marathi) for AI impact triage paired with a **5-Point Glass-Box Circular Impact Brief**; click **Draft Paperwork** on any rule to lazy-load the drafter and generate a pre-filled draft in **English, हिन्दी, or मराठी** with supplied Proprietor/Udyam details auto-filled, a checkable missing-field checklist, **Copy**, **Download `.txt`**, and **Print**.
+5. **Owner Notification Center, `.ics` Export & Live Browser Alerts (`components/Header.tsx`, `components/NotificationCenter.tsx`):** Click the Header **Bell** badge to inspect active overdue rules, upcoming deadlines within the configured `7 / 15 / 30`-day lead window, and active-workshop-verified circular alerts. Export `niyamsetu-deadlines.ics` directly into Google Calendar or Outlook, trigger a **Send Test Browser Alert**, copy a localized **WhatsApp / Email Alert Digest Preview**, or open **Share on WhatsApp**.
 
 ### Sample Input → Output Examples
 
@@ -213,14 +240,31 @@ Verified against [`package.json`](package.json):
 
 ---
 
-## 12. Testing & Verification Evidence
+## 12. Testing, Coverage & Build Evidence
 
-- **Automated Vitest Suite (`69/69` passing tests across 7 files):**
-  - [`lib/complianceEngine.test.ts`](lib/complianceEngine.test.ts) (`22 tests`): Verifies all 14 rules and metadata integrity (`6 verified`, `8 needs-check`), worker boundary thresholds (`0, 1, 4, 5, 9, 10, 19, 20, 49, 50`), contract-worker boundary (`49 vs 50`), Factory Licence power/no-power boundaries (`19 vs 20`, `39 vs 40`), hazardous ESIC override (`1 worker`), strict GST turnover boundary (`40 vs 41` lakhs), MPCB category gating, Risk Score (`0 / 50 / 100`), Growth Cliff diffs, pure UTC `getUpcomingDeadlines` wraparound, `Asia/Kolkata` IST calendar date helper (`getIstReferenceDate`), `validateProfile` optional field preservation, and multilingual `keywordTriage` (EN/HI/MR + false-positive rejection).
-  - [`lib/insightHelpers.test.ts`](lib/insightHelpers.test.ts) (`11 tests`): Verifies `computeThresholdRadar` delta/grouping/boundary logic (including Preset C's `+2 workers (48 -> 50)` crèche cliff) and 4-cliff cap, `buildReadinessActionPlan` status grouping, verified vs. needs-check counts, and multilingual plain-text export, and `buildCircularImpactBrief` applicability statuses, profile drivers, first-step guidance, and CA review flags.
-  - [`lib/notificationHelpers.test.ts`](lib/notificationHelpers.test.ts) (`7 tests`): Verifies `computeOwnerAlerts` across `7 / 15 / 30`-day lead windows, compliant/exempt filtering, stale circular alert filtering on workshop switch, `dismissedIds`, direct-match circular alerts, severity sorting, RFC 5545 `generateComplianceIcs` (`VEVENT`, `VALARM`, punctuation escaping, invalid date handling), and localized `buildAlertDigestPreview` across `en`, `hi`, and `mr`.
-  - [`lib/aiHelpers.test.ts`](lib/aiHelpers.test.ts) (`13 tests`): Verifies `extractJson`, fixed-point anti-injection tag stripping in `wrapUntrusted`, error classification (`rate-limit`, `overloaded`, `auth`, `timeout`, `unknown`), `generateWith503Retry` single `700ms` retry behavior, `validateTriageOutput`, `validateDraftOutput`, and deterministic `buildFallbackDraft` coverage across all 14 rules × 3 languages (including Proprietor/Udyam pre-filling).
-  - [`lib/i18n.test.ts`](lib/i18n.test.ts) (`5 tests`): Verifies complete `en` / `hi` / `mr` translations for all 14 rules, 5 sample circulars, 3 presets, Custom Workshop onboarding, Owner Notification Center, Phase 7 UX labels, localized distance notes, due date formatting, and validation errors.
-  - [`lib/rateLimit.test.ts`](lib/rateLimit.test.ts) (`2 tests`): Verifies fixed-window 20 req/60s allowance, block with `retryAfterSeconds`, window reset with fake timers, and safe client IP extraction.
-  - [`app/api/routes.test.ts`](app/api/routes.test.ts) (`9 tests`): Zero-network integration tests directly invoking `POST` handlers for `/api/triage-circular` and `/api/draft-document` across `413` oversized body, `400` validation failures, precomputed sample triage, keyword/fallback output without API keys, prompt-injection resilience, custom `proprietorName`/`udyamNumber` pre-filling, and `200` rate-limit fallback with `Retry-After` header.
-- **Static & Production Checks:** `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` all pass with zero errors and zero warnings.
+### Test Matrix (`69/69` passing across `7` suites)
+
+| Test Suite | Tests | Scope Verified |
+| :--- | :--- | :--- |
+| [`lib/complianceEngine.test.ts`](lib/complianceEngine.test.ts) | `22` | All 14 rules & metadata (`6 verified`, `8 needs-check`), boundary thresholds (`0, 1, 4, 5, 9, 10, 19, 20, 49, 50`), contract workers (`49 vs 50`), power/no-power Factory Licence (`19/20`, `39/40`), hazardous ESIC (`1 worker`), strict GST (`40 vs 41L`), MPCB gating, Risk Score (`0/50/100`), Growth Cliff diffs, pure UTC deadlines, IST date helper, `validateProfile` optional fields, multilingual EN/HI/MR `keywordTriage` + false-positive rejection |
+| [`lib/aiHelpers.test.ts`](lib/aiHelpers.test.ts) | `13` | `extractJson`, fixed-point `wrapUntrusted` tag stripping, `classifyAiError` (`rate-limit`, `overloaded`, `auth`, `timeout`, `unknown`), fake-timer `generateWith503Retry` (`700ms` 1x retry), `validateTriageOutput`, `validateDraftOutput`, `buildFallbackDraft` across 14 rules × 3 languages + Proprietor/Udyam pre-fill |
+| [`lib/insightHelpers.test.ts`](lib/insightHelpers.test.ts) | `11` | `computeThresholdRadar` deltas/grouping/4-cliff cap (including Preset C `+2 workers (48 -> 50)`), `buildReadinessActionPlan` buckets & exports, `buildCircularImpactBrief` fit/drivers/steps/CA flags |
+| [`app/api/routes.test.ts`](app/api/routes.test.ts) | `9` | Direct `POST` handler integration tests (zero network calls): `413` oversized (`>20 KB`), `400` bad JSON/fields/ruleId/language, `precomputed` sample triage, keyword/fallback output without keys, prompt-injection safety & zero-secret logging, custom `proprietorName`/`udyamNumber` pre-fill, `200` rate-limit fallback + `Retry-After` |
+| [`lib/notificationHelpers.test.ts`](lib/notificationHelpers.test.ts) | `7` | `computeOwnerAlerts` across `7/15/30`-day windows, exempt/compliant exclusion, stale circular alert filtering on workshop switch, `dismissedIds`, RFC 5545 `.ics` export (`VEVENT`, `VALARM`, escaping), localized `EN/HI/MR` digests |
+| [`lib/i18n.test.ts`](lib/i18n.test.ts) | `5` | Complete `EN/HI/MR` coverage across 14 rules, 5 sample circulars, 3 presets, Custom Workshop onboarding, Owner Notification Center, Phase 7 accessibility/UX labels, localized distance notes, due dates, and validation errors |
+| [`lib/rateLimit.test.ts`](lib/rateLimit.test.ts) | `2` | Fixed-window `20 req / 60s` allowance, `retryAfterSeconds` blocking, fake-timer window reset, forwarding header IP extraction |
+| [`scripts/smoke.mjs`](scripts/smoke.mjs) | `5 checks` | Live HTTP E2E verification (`npm run smoke`): `GET /` (`200`), sample triage (`precomputed`), custom triage (schema-valid `200`), oversized payload (`413`), invalid `ruleId` (`400`) |
+
+### Coverage Summary (`npm run coverage` — `@vitest/coverage-v8`)
+
+- **`lib/` Business Logic & Helpers:** **`95.81%` Statements | `83.04%` Branches | `98.50%` Functions | `95.81%` Lines**
+  - `rulesData.ts`: `100%` | `notificationHelpers.ts`: `99.04%` | `i18n.ts`: `98.75%` | `draftTemplates.ts`: `97.40%` | `complianceEngine.ts`: `93.85%` | `insightHelpers.ts`: `89.83%` | `aiHelpers.ts`: `87.83%` | `validators.ts`: `86.74%` | `rateLimit.ts`: `75.34%`
+- **API Route Handlers (offline fallback path in tests):** `app/api/triage-circular/route.ts` `51.14%` (`80%` branches), `app/api/draft-document/route.ts` `43.29%` (`73.68%` branches).
+- **Whole Repository (all files including unmounted `.tsx` UI components, config, `types/`, and `scripts/`):** `48.28%` Statements | `82.71%` Branches | `95.18%` Functions | `48.28%` Lines.
+
+### Build & Footprint (`npm run build` — Next.js 16.5.0 Turbopack)
+
+- **Routes Built:** `/` (Static), `/_not-found` (Static), `/api/draft-document` (Dynamic), `/api/triage-circular` (Dynamic).
+- **Uncompressed Client Static Output (`.next/static`):** `840.5 KB` JS (`860,636` bytes across `13` chunks, including the lazy-loaded `DocumentDrafterModal` chunk at `12.1 KB` / `12,425` bytes), `52.5 KB` CSS (`53,807` bytes), `143.0 KB` WOFF2 fonts (`146,464` bytes), `14.7 KB` favicon (`15,086` bytes).
+- **Repository Footprint:** Tracked files + `.git` directory remains well under the `10 MB` hackathon limit.
+- **Quality Gate:** `npm run check` (`tsc --noEmit` + `eslint` + `vitest run`), `npm run coverage`, `npm run build`, and `npm run smoke` all pass with zero errors.

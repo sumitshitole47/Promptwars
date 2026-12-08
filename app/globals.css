@@ -35,6 +35,17 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-spin,
+  .animate-pulse {
+    animation: none;
+  }
+}
+
 @media print {
   @page {
     margin: 16mm;

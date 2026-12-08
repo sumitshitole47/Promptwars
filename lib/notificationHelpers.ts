@@ -22,6 +22,7 @@ const KIND_RANK: Record<OwnerAlert["kind"], number> = {
   deadline: 2,
 };
 
+/** Default Owner Notification Center preferences used prior to localStorage customization. */
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   enableDeadlines: true,
   enableCirculars: true,
@@ -34,6 +35,13 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
  * Pure, deterministic alert computation for overdue obligations,
  * upcoming statutory deadlines within `prefs.leadDays`, and direct-match circulars.
  * Never calls `new Date()` internally so SSR hydration and tests stay deterministic.
+ *
+ * @param profile - Active workshop profile.
+ * @param evaluatedRules - Pre-evaluated rules for the active workshop.
+ * @param circularAlerts - Triaged circulars queued for owner alerting.
+ * @param prefs - Owner notification lead-window, toggle, and dismissal preferences.
+ * @param referenceDate - Deterministic reference date (e.g. IST calendar date).
+ * @returns Sorted array of active `OwnerAlert` items ordered by severity, kind, and urgency.
  */
 export function computeOwnerAlerts(
   profile: BusinessProfile,
@@ -180,8 +188,13 @@ function getNextUtcDayCompact(isoDate: string): string {
 }
 
 /**
- * Generates an RFC 5545 compliant .ics calendar string containing one VEVENT
- * per applicable rule that has a recurring statutory due date, with a 3-day VALARM.
+ * Generates an RFC 5545 compliant `.ics` calendar string containing one `VEVENT`
+ * per applicable rule that has a recurring statutory due date, with a 3-day `VALARM`.
+ *
+ * @param profile - Active workshop profile used for event summary and location metadata.
+ * @param evaluatedRules - Pre-evaluated rules filtered to applicable rules with due dates.
+ * @param referenceDate - Reference instant used for `DTSTAMP` and 366-day lookahead.
+ * @returns CRLF-delimited RFC 5545 `VCALENDAR` string.
  */
 export function generateComplianceIcs(
   profile: BusinessProfile,
@@ -248,6 +261,13 @@ export function generateComplianceIcs(
   return `${lines.join("\r\n")}\r\n`;
 }
 
+/**
+ * Resolves a localized rule display name for an alert using its `ruleId`, falling back cleanly.
+ *
+ * @param alert - Owner alert entry optionally carrying `ruleId` and fallback `ruleName`.
+ * @param lang - Target UI language (`en`, `hi`, or `mr`).
+ * @returns Localized rule name string.
+ */
 export function resolveAlertRuleName(
   alert: OwnerAlert,
   lang: SupportedLanguage
@@ -263,6 +283,11 @@ export function resolveAlertRuleName(
 
 /**
  * Generates a localized plain-text alert digest for WhatsApp / Email preview.
+ *
+ * @param profile - Active workshop profile (including optional proprietor, Udyam, and alert contact).
+ * @param alerts - Active sorted owner alerts from `computeOwnerAlerts`.
+ * @param lang - Target localization language (`en`, `hi`, or `mr`).
+ * @returns Formatted plain-text alert digest with preview disclaimer.
  */
 export function buildAlertDigestPreview(
   profile: BusinessProfile,

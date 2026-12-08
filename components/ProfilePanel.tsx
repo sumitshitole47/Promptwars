@@ -234,8 +234,11 @@ export function ProfilePanel({
     if (onApplyAndViewDashboard) {
       onApplyAndViewDashboard();
     } else {
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById("workspace-tabs")?.scrollIntoView({
-        behavior: "smooth",
+        behavior: prefersReducedMotion ? "auto" : "smooth",
         block: "start",
       });
     }
