@@ -89,6 +89,29 @@ export interface TranslationBundle {
     draftPaperwork: string;
     exemptBadge: string;
     emptyRules: string;
+    actionPlanButton: string;
+    actionPlanTitle: string;
+    actionPlanSubtitle: string;
+    actionPlanCopy: string;
+    actionPlanCopied: string;
+    actionPlanDownload: string;
+    actionPlanOverdueTitle: string;
+    actionPlanPendingTitle: string;
+    actionPlanCompliantTitle: string;
+    actionPlanCliffsTitle: string;
+    actionPlanVerifiedCount: string;
+    actionPlanNeedsCheckCount: string;
+    actionPlanNoneOverdue: string;
+    actionPlanNonePending: string;
+    actionPlanNoCliffs: string;
+    actionPlanDisclaimer: string;
+    actionPlanReportHeader: string;
+    actionPlanWorkshopLabel: string;
+    actionPlanLocationLabel: string;
+    actionPlanWorkforceLabel: string;
+    actionPlanTurnoverLabel: string;
+    actionPlanStatusSummaryLabel: string;
+    actionPlanBasisLabel: string;
   };
   simulator: {
     title: string;
@@ -105,6 +128,17 @@ export interface TranslationBundle {
     indicativePenalty: string;
     emptyTitle: string;
     emptyBody: string;
+    radarTitle: string;
+    radarSubtitle: string;
+    radarSimulateButton: string;
+    radarAllCrossedTitle: string;
+    radarAllCrossedBody: string;
+    radarTriggersLabel: string;
+    radarWorkerSingular: string;
+    radarWorkerPlural: string;
+    radarContractWorkerSingular: string;
+    radarContractWorkerPlural: string;
+    radarTurnoverUnit: string;
   };
   circulars: {
     samplesTitle: string;
@@ -129,6 +163,30 @@ export interface TranslationBundle {
     errorHeading: string;
     networkError: string;
     requestFailed: string;
+    briefTitle: string;
+    briefFitLabel: string;
+    briefFitStatuses: Record<"direct-match" | "threshold-watch" | "not-applicable", string>;
+    briefDriversLabel: string;
+    briefBreakdownLabel: string;
+    briefApplicableUnit: string;
+    briefExemptUnit: string;
+    briefFirstStepLabel: string;
+    briefFirstSteps: Record<"draft-and-verify" | "monitor-threshold" | "no-action-ca-check", string>;
+    briefCaLabel: string;
+    briefCaRecommended: string;
+    briefCaOptional: string;
+    briefDriverLabels: Record<
+      | "workers"
+      | "contractWorkers"
+      | "femaleWorkers"
+      | "turnoverLakhs"
+      | "pollutionCategory"
+      | "usesPower"
+      | "isHazardous"
+      | "location"
+      | "sector",
+      string
+    >;
   };
   modal: {
     loadingTitle: string;
@@ -263,6 +321,31 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       draftPaperwork: "Draft Paperwork",
       exemptBadge: "Exempt",
       emptyRules: "No rules match the selected status and category filters.",
+      actionPlanButton: "Compliance Action Plan",
+      actionPlanTitle: "Readiness Summary & Action Plan",
+      actionPlanSubtitle:
+        "Prioritized shop-floor checklist based on your active workshop profile and compliance statuses.",
+      actionPlanCopy: "Copy Action Plan",
+      actionPlanCopied: "Copied!",
+      actionPlanDownload: "Download .txt",
+      actionPlanOverdueTitle: "Immediate / Overdue",
+      actionPlanPendingTitle: "Action Required (Pending)",
+      actionPlanCompliantTitle: "Compliant",
+      actionPlanCliffsTitle: "Next Growth Cliffs",
+      actionPlanVerifiedCount: "verified",
+      actionPlanNeedsCheckCount: "needs check",
+      actionPlanNoneOverdue: "No rules marked overdue.",
+      actionPlanNonePending: "No pending rules.",
+      actionPlanNoCliffs: "All tracked numeric thresholds already crossed.",
+      actionPlanDisclaimer:
+        "Indicative readiness plan only. Verify with a CA/legal advisor before filing.",
+      actionPlanReportHeader: "NIYAMSETU AI — COMPLIANCE READINESS ACTION PLAN",
+      actionPlanWorkshopLabel: "Workshop",
+      actionPlanLocationLabel: "Location",
+      actionPlanWorkforceLabel: "Workforce",
+      actionPlanTurnoverLabel: "Annual Turnover",
+      actionPlanStatusSummaryLabel: "Status Summary",
+      actionPlanBasisLabel: "Basis",
     },
     simulator: {
       title: "What-If Growth Cliff Simulator",
@@ -281,6 +364,19 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       emptyTitle: "No new compliance cliffs crossed",
       emptyBody:
         "Increase simulated workers or annual turnover above your current profile to see which new registrations and committees become mandatory.",
+      radarTitle: "Next Regulatory Cliffs (Threshold Radar)",
+      radarSubtitle:
+        "Upcoming headcount and turnover milestones where new statutory rules activate.",
+      radarSimulateButton: "Simulate Cliff",
+      radarAllCrossedTitle: "All tracked numeric thresholds already crossed",
+      radarAllCrossedBody:
+        "Your current workshop profile already meets or exceeds all headcount and turnover thresholds tracked in NiyamSetu.",
+      radarTriggersLabel: "Triggers",
+      radarWorkerSingular: "worker",
+      radarWorkerPlural: "workers",
+      radarContractWorkerSingular: "contract worker",
+      radarContractWorkerPlural: "contract workers",
+      radarTurnoverUnit: "turnover",
     },
     circulars: {
       samplesTitle: "Preloaded Circular Watchlist",
@@ -316,6 +412,42 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       errorHeading: "Unable to analyze circular",
       networkError: "Network error while contacting the circular triage API.",
       requestFailed: "Request failed",
+      briefTitle: "What This Means for Your Shop (Glass-Box Brief)",
+      briefFitLabel: "Workshop Fit",
+      briefFitStatuses: {
+        "direct-match": "Direct Match",
+        "threshold-watch": "Threshold Nearby",
+        "not-applicable": "Not Applicable",
+      },
+      briefDriversLabel: "Profile Drivers Checked",
+      briefBreakdownLabel: "Rule Breakdown",
+      briefApplicableUnit: "applicable",
+      briefExemptUnit: "exempt",
+      briefFirstStepLabel: "First Concrete Step",
+      briefFirstSteps: {
+        "draft-and-verify":
+          "Open the Compliance Dashboard to draft pre-filled paperwork for the matched applicable rules and verify statutory details before filing.",
+        "monitor-threshold":
+          "No immediate filing required today, but track these thresholds in the Growth Cliff Simulator before hiring or expanding turnover.",
+        "no-action-ca-check":
+          "No tracked Maharashtra MSME rule matched this notice; share it with your CA only if it introduces a sector-specific obligation.",
+      },
+      briefCaLabel: "Verification & CA Note",
+      briefCaRecommended:
+        "CA / legal verification recommended (high-impact notice or includes rules marked 'Needs Verification').",
+      briefCaOptional:
+        "All matched rules are baseline-verified, though periodic CA review is good practice.",
+      briefDriverLabels: {
+        workers: "Workers",
+        contractWorkers: "Contract workers",
+        femaleWorkers: "Female workers",
+        turnoverLakhs: "Turnover",
+        pollutionCategory: "MPCB category",
+        usesPower: "Power",
+        isHazardous: "Hazardous",
+        location: "Location",
+        sector: "Sector",
+      },
     },
     modal: {
       loadingTitle: "Generating pre-filled statutory draft...",
@@ -456,6 +588,31 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       draftPaperwork: "दस्तावेज़ ड्राफ्ट करें",
       exemptBadge: "छूट प्राप्त",
       emptyRules: "चुने गए स्थिति और श्रेणी फ़िल्टर से कोई नियम मेल नहीं खाता।",
+      actionPlanButton: "अनुपालन कार्य योजना",
+      actionPlanTitle: "तत्परता सारांश एवं कार्य योजना",
+      actionPlanSubtitle:
+        "आपकी सक्रिय कार्यशाला प्रोफ़ाइल और अनुपालन स्थिति के आधार पर प्राथमिकता वाली कार्यसूची।",
+      actionPlanCopy: "कार्य योजना कॉपी करें",
+      actionPlanCopied: "कॉपी हो गया!",
+      actionPlanDownload: ".txt डाउनलोड करें",
+      actionPlanOverdueTitle: "तत्काल / अतिदेय",
+      actionPlanPendingTitle: "कार्रवाई आवश्यक (लंबित)",
+      actionPlanCompliantTitle: "अनुपालित",
+      actionPlanCliffsTitle: "अगली ग्रोथ सीमाएं",
+      actionPlanVerifiedCount: "सत्यापित",
+      actionPlanNeedsCheckCount: "जांच आवश्यक",
+      actionPlanNoneOverdue: "कोई नियम अतिदेय के रूप में चिह्नित नहीं है।",
+      actionPlanNonePending: "कोई लंबित नियम नहीं है।",
+      actionPlanNoCliffs: "सभी ट्रैक की गई संख्यात्मक सीमाएं पहले ही पार हो चुकी हैं।",
+      actionPlanDisclaimer:
+        "केवल संकेतक तत्परता योजना। दाखिल करने से पहले CA/कानूनी सलाहकार से सत्यापित करें। (Verify with a CA/legal advisor before filing.)",
+      actionPlanReportHeader: "नियमसेतु AI — अनुपालन तत्परता कार्य योजना",
+      actionPlanWorkshopLabel: "कार्यशाला",
+      actionPlanLocationLabel: "स्थान",
+      actionPlanWorkforceLabel: "कार्यबल",
+      actionPlanTurnoverLabel: "वार्षिक टर्नओवर",
+      actionPlanStatusSummaryLabel: "स्थिति सारांश",
+      actionPlanBasisLabel: "आधार",
     },
     simulator: {
       title: "क्या-होगा-अगर ग्रोथ क्लिफ़ सिम्युलेटर",
@@ -474,6 +631,19 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       emptyTitle: "कोई नई अनुपालन सीमा पार नहीं हुई",
       emptyBody:
         "यह देखने के लिए कि कौन से नए पंजीकरण अनिवार्य होते हैं, कर्मचारी या टर्नओवर स्लाइडर को वर्तमान स्तर से आगे बढ़ाएं।",
+      radarTitle: "अगली नियामक सीमाएं (थ्रेशोल्ड रडार)",
+      radarSubtitle:
+        "आगामी कर्मचारी संख्या और टर्नओवर पड़ाव जिन पर नए वैधानिक नियम लागू होते हैं।",
+      radarSimulateButton: "सीमा सिम्युलेट करें",
+      radarAllCrossedTitle: "सभी ट्रैक की गई संख्यात्मक सीमाएं पहले ही पार हो चुकी हैं",
+      radarAllCrossedBody:
+        "आपकी वर्तमान कार्यशाला प्रोफ़ाइल नियमसेतु में ट्रैक की गई सभी कर्मचारी और टर्नओवर सीमाओं को पहले ही पूरा करती है।",
+      radarTriggersLabel: "लागू नियम",
+      radarWorkerSingular: "कर्मचारी",
+      radarWorkerPlural: "कर्मचारी",
+      radarContractWorkerSingular: "ठेका कर्मचारी",
+      radarContractWorkerPlural: "ठेका कर्मचारी",
+      radarTurnoverUnit: "टर्नओवर",
     },
     circulars: {
       samplesTitle: "प्रीलोडेड परिपत्र निगरानी सूची",
@@ -508,6 +678,42 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       errorHeading: "परिपत्र का विश्लेषण नहीं हो सका",
       networkError: "सर्कुलर ट्राइएज API से संपर्क करते समय नेटवर्क त्रुटी हुई।",
       requestFailed: "अनुरोध विफल रहा",
+      briefTitle: "आपकी कार्यशाला के लिए इसका अर्थ (ग्लास-बॉक्स संक्षेप)",
+      briefFitLabel: "कार्यशाला उपयुक्तता",
+      briefFitStatuses: {
+        "direct-match": "सीधा लागू",
+        "threshold-watch": "सीमा के करीब",
+        "not-applicable": "लागू नहीं",
+      },
+      briefDriversLabel: "जांचे गए प्रोफ़ाइल कारक",
+      briefBreakdownLabel: "नियम विवरण",
+      briefApplicableUnit: "लागू",
+      briefExemptUnit: "छूट प्राप्त",
+      briefFirstStepLabel: "पहला ठोस कदम",
+      briefFirstSteps: {
+        "draft-and-verify":
+          "मिलान किए गए लागू नियमों के लिए पूर्व-भरे दस्तावेज़ तैयार करने हेतु अनुपालन डैशबोर्ड खोलें और दाखिल करने से पहले विवरण सत्यापित करें।",
+        "monitor-threshold":
+          "आज तत्काल फाइलिंग की आवश्यकता नहीं है, लेकिन भर्ती या टर्नओवर बढ़ाने से पहले ग्रोथ क्लिफ़ सिम्युलेटर में इन सीमाओं पर नजर रखें।",
+        "no-action-ca-check":
+          "इस सूचना से कोई ट्रैक किया गया महाराष्ट्र एमएसएमई नियम मेल नहीं खाया; क्षेत्र-विशिष्ट दायित्व होने पर ही अपने CA से साझा करें।",
+      },
+      briefCaLabel: "सत्यापन एवं CA सूचना",
+      briefCaRecommended:
+        "CA / कानूनी सत्यापन अनुशंसित (उच्च प्रभाव वाली सूचना या 'सत्यापन आवश्यक' नियम शामिल हैं)।",
+      briefCaOptional:
+        "सभी मिलान नियम आधारभूत रूप से सत्यापित हैं, फिर भी समय-समय पर CA समीक्षा उचित रहती है।",
+      briefDriverLabels: {
+        workers: "कर्मचारी",
+        contractWorkers: "ठेका कर्मचारी",
+        femaleWorkers: "महिला कर्मचारी",
+        turnoverLakhs: "टर्नओवर",
+        pollutionCategory: "MPCB श्रेणी",
+        usesPower: "बिजली",
+        isHazardous: "खतरनाक प्रक्रिया",
+        location: "स्थान",
+        sector: "क्षेत्र",
+      },
     },
     modal: {
       loadingTitle: "पूर्व-भरा वैधानिक ड्राफ्ट तैयार हो रहा है...",
@@ -647,6 +853,31 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       draftPaperwork: "कागदपत्र मसुदा तयार करा",
       exemptBadge: "सूट",
       emptyRules: "निवडलेल्या स्थिती आणि श्रेणी फिल्टरशी कोणताही नियम जुळत नाही.",
+      actionPlanButton: "अनुपालन कृती योजना",
+      actionPlanTitle: "सज्जता सारांश आणि कृती योजना",
+      actionPlanSubtitle:
+        "तुमच्या सक्रिय कारखाना प्रोफाइल आणि अनुपालन स्थितीवर आधारित प्राधान्य यादी.",
+      actionPlanCopy: "कृती योजना कॉपी करा",
+      actionPlanCopied: "कॉपी झाले!",
+      actionPlanDownload: ".txt डाउनलोड करा",
+      actionPlanOverdueTitle: "तात्काळ / मुदतबाह्य",
+      actionPlanPendingTitle: "कार्यवाही आवश्यक (प्रलंबित)",
+      actionPlanCompliantTitle: "पूर्ण",
+      actionPlanCliffsTitle: "पुढील ग्रोथ मर्यादा",
+      actionPlanVerifiedCount: "पडताळलेले",
+      actionPlanNeedsCheckCount: "तपासणी आवश्यक",
+      actionPlanNoneOverdue: "कोणताही नियम मुदतबाह्य म्हणून नोंदलेला नाही.",
+      actionPlanNonePending: "कोणताही प्रलंबित नियम नाही.",
+      actionPlanNoCliffs: "सर्व संख्यात्मक मर्यादा आधीच ओलांडल्या आहेत.",
+      actionPlanDisclaimer:
+        "केवळ अंदाजे सज्जता योजना. दाखल करण्यापूर्वी CA/कायदेशीर सल्लागाराकडून पडताळणी करा. (Verify with a CA/legal advisor before filing.)",
+      actionPlanReportHeader: "नियमसेतू AI — अनुपालन सज्जता कृती योजना",
+      actionPlanWorkshopLabel: "कारखाना",
+      actionPlanLocationLabel: "ठिकाण",
+      actionPlanWorkforceLabel: "मनुष्यबळ",
+      actionPlanTurnoverLabel: "वार्षिक उलाढाल",
+      actionPlanStatusSummaryLabel: "स्थिती सारांश",
+      actionPlanBasisLabel: "आधार",
     },
     simulator: {
       title: "ग्रोथ क्लिफ सिम्युलेटर (What-If)",
@@ -665,6 +896,19 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       emptyTitle: "कोणतीही नवीन अनुपालन मर्यादा ओलांडलेली नाही",
       emptyBody:
         "कोणत्या नवीन नोंदण्या अनिवार्य होतात हे पाहण्यासाठी कामगार किंवा उलाढाल स्लायडर सध्याच्या मर्यादेपलीकडे वाढवा.",
+      radarTitle: "पुढील नियामक मर्यादा (थ्रेशोल्ड रडार)",
+      radarSubtitle:
+        "नवीन वैधानिक नियम लागू होणारे आगामी कामगार संख्या आणि उलाढालीचे टप्पे.",
+      radarSimulateButton: "मर्यादा सिम्युलेट करा",
+      radarAllCrossedTitle: "सर्व संख्यात्मक मर्यादा आधीच ओलांडल्या आहेत",
+      radarAllCrossedBody:
+        "तुमचे सध्याचे कारखाना प्रोफाइल नियमसेतूमध्ये ट्रॅक केलेल्या सर्व कामगार आणि उलाढाल मर्यादा आधीच पूर्ण करते.",
+      radarTriggersLabel: "लागू नियम",
+      radarWorkerSingular: "कामगार",
+      radarWorkerPlural: "कामगार",
+      radarContractWorkerSingular: "कंत्राटी कामगार",
+      radarContractWorkerPlural: "कंत्राटी कामगार",
+      radarTurnoverUnit: "उलाढाल",
     },
     circulars: {
       samplesTitle: "प्रीलोडेड परिपत्रक वॉचलिस्ट",
@@ -699,6 +943,42 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationBundle> = {
       errorHeading: "परिपत्रक विश्लेषण अयशस्वी",
       networkError: "परिपत्रक ट्रायएज API शी संपर्क करताना नेटवर्क त्रुटी आली.",
       requestFailed: "विनंती अयशस्वी",
+      briefTitle: "तुमच्या कारखान्यासाठी याचा अर्थ (ग्लास-बॉक्स सारांश)",
+      briefFitLabel: "कारखाना सुसंगतता",
+      briefFitStatuses: {
+        "direct-match": "थेट लागू",
+        "threshold-watch": "मर्यादेजवळ",
+        "not-applicable": "लागू नाही",
+      },
+      briefDriversLabel: "तपासलेले प्रोफाइल घटक",
+      briefBreakdownLabel: "नियम विभागणी",
+      briefApplicableUnit: "लागू",
+      briefExemptUnit: "सूट",
+      briefFirstStepLabel: "पहिले ठोस पाऊल",
+      briefFirstSteps: {
+        "draft-and-verify":
+          "जुळलेल्या लागू नियमांसाठी पूर्व-भरलेला मसुदा तयार करण्यासाठी अनुपालन डॅशबोर्ड उघडा आणि दाखल करण्यापूर्वी तपशील पडताळा.",
+        "monitor-threshold":
+          "आज तात्काळ फायलिंगची गरज नाही, परंतु नवीन भरती किंवा उलाढाल वाढवण्यापूर्वी ग्रोथ क्लिफ सिम्युलेटरमध्ये या मर्यादांवर लक्ष ठेवा.",
+        "no-action-ca-check":
+          "या सूचनेशी कोणताही ट्रॅक केलेला महाराष्ट्र एमएसएमई नियम जुळला नाही; क्षेत्र-विशिष्ट जबाबदारी असल्यासच तुमच्या CA ला दाखवा.",
+      },
+      briefCaLabel: "पडताळणी व CA टीप",
+      briefCaRecommended:
+        "CA / कायदेशीर पडताळणी शिफारसलेली (उच्च-परिणाम सूचना किंवा 'पडताळणी आवश्यक' नियम समाविष्ट).",
+      briefCaOptional:
+        "सर्व जुळलेले नियम मूलभूतपणे पडताळलेले आहेत, तरीही वेळोवेळी CA पुनरावलोकन करणे योग्य ठरेल.",
+      briefDriverLabels: {
+        workers: "कामगार",
+        contractWorkers: "कंत्राटी कामगार",
+        femaleWorkers: "महिला कामगार",
+        turnoverLakhs: "उलाढाल",
+        pollutionCategory: "MPCB श्रेणी",
+        usesPower: "वीज",
+        isHazardous: "धोकादायक प्रक्रिया",
+        location: "ठिकाण",
+        sector: "क्षेत्र",
+      },
     },
     modal: {
       loadingTitle: "पूर्व-भरलेला वैधानिक मसुदा तयार होत आहे...",

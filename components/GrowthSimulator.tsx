@@ -1,9 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, RotateCcw, Sparkles, TrendingUp } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  RotateCcw,
+  Sparkles,
+  Target,
+  TrendingUp,
+} from "lucide-react";
 import { simulateGrowthDiff } from "@/lib/complianceEngine";
 import { getLocalizedRule, TRANSLATIONS } from "@/lib/i18n";
+import {
+  computeThresholdRadar,
+  type ThresholdCliff,
+} from "@/lib/insightHelpers";
+import { COMPLIANCE_RULES } from "@/lib/rulesData";
 import type { BusinessProfile, SupportedLanguage } from "@/types/compliance";
 
 interface GrowthSimulatorProps {
@@ -60,10 +72,67 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
     [profile, simWorkers, simTurnover, simContractWorkers]
   );
 
+  const cliffs = useMemo(
+    () => computeThresholdRadar(profile, COMPLIANCE_RULES),
+    [profile]
+  );
+
   function handleReset() {
     setSimWorkers(profile.workers);
     setSimTurnover(profile.annualTurnoverLakhs);
     setSimContractWorkers(profile.contractWorkers);
+  }
+
+  function handleSimulateCliff(cliff: ThresholdCliff) {
+    if (cliff.metric === "workers") {
+      setSimWorkers(Math.min(workersMax, cliff.targetValue));
+      return;
+    }
+    if (cliff.metric === "contractWorkers") {
+      setSimContractWorkers(Math.min(contractMax, cliff.targetValue));
+      return;
+    }
+    const hasStrictGt = cliff.ruleIds.some((id) => {
+      const rule = COMPLIANCE_RULES.find((r) => r.id === id);
+      return (
+        rule?.trigger.operator === "gt" && cliff.targetValue <= rule.trigger.min
+      );
+    });
+    const targetTurnover = hasStrictGt
+      ? cliff.targetValue + 1
+      : cliff.targetValue;
+    setSimTurnover(Math.min(turnoverMax, targetTurnover));
+  }
+
+  function formatCliffJump(cliff: ThresholdCliff): {
+    deltaBadge: string;
+    rangeText: string;
+  } {
+    if (cliff.metric === "turnoverLakhs") {
+      const unit = t.simulator.lakhShort;
+      return {
+        deltaBadge: `+₹${cliff.delta}${unit}`,
+        rangeText: `₹${cliff.currentValue}${unit} → ₹${cliff.targetValue}${unit}`,
+      };
+    }
+    if (cliff.metric === "contractWorkers") {
+      const unit =
+        cliff.delta === 1
+          ? t.simulator.radarContractWorkerSingular
+          : t.simulator.radarContractWorkerPlural;
+      return {
+        deltaBadge: `+${cliff.delta} ${unit}`,
+        rangeText: `${cliff.currentValue} → ${cliff.targetValue}`,
+      };
+    }
+    const unit =
+      cliff.delta === 1
+        ? t.simulator.radarWorkerSingular
+        : t.simulator.radarWorkerPlural;
+    return {
+      deltaBadge: `+${cliff.delta} ${unit}`,
+      rangeText: `${cliff.currentValue} → ${cliff.targetValue}`,
+    };
   }
 
   return (
@@ -71,6 +140,80 @@ export function GrowthSimulator({ profile, language }: GrowthSimulatorProps) {
       aria-labelledby="growth-simulator-heading"
       className="space-y-6"
     >
+      {/* Next Regulatory Cliffs (Threshold Radar) */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="flex items-center gap-2">
+          <Target className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+          <h3 className="text-base font-bold text-slate-900">
+            {t.simulator.radarTitle}
+          </h3>
+        </div>
+        <p className="mt-1 text-xs text-slate-600">
+          {t.simulator.radarSubtitle}
+        </p>
+
+        {cliffs.length === 0 ? (
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+            <CheckCircle2
+              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="text-xs font-bold text-emerald-950">
+                {t.simulator.radarAllCrossedTitle}
+              </p>
+              <p className="mt-0.5 text-xs text-emerald-800">
+                {t.simulator.radarAllCrossedBody}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {cliffs.map((cliff) => {
+              const { deltaBadge, rangeText } = formatCliffJump(cliff);
+              const ruleNames = cliff.ruleIds
+                .map((id) => {
+                  const found = COMPLIANCE_RULES.find((r) => r.id === id);
+                  return found ? getLocalizedRule(found, language).name : id;
+                })
+                .join(", ");
+
+              return (
+                <article
+                  key={`${cliff.metric}-${cliff.targetValue}`}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
+                          {deltaBadge}
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-slate-700">
+                          ({rangeText})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSimulateCliff(cliff)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                      >
+                        {t.simulator.radarSimulateButton}
+                      </button>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                      <span className="font-semibold text-slate-900">
+                        {t.simulator.radarTriggersLabel}:
+                      </span>{" "}
+                      {ruleNames}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>

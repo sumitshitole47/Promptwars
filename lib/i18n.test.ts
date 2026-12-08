@@ -108,6 +108,43 @@ describe("i18n completeness and pure display helpers", () => {
     for (const lang of LANGUAGES) {
       expect(TRANSLATIONS[lang].modal.checklistTitle.trim().length).toBeGreaterThan(0);
       expect(TRANSLATIONS[lang].circulars.customResultTitle.trim().length).toBeGreaterThan(0);
+
+      // Phase 4.5 translation coverage: Threshold Radar, Action Plan Export, and Glass-Box Brief
+      const { simulator, dashboard, circulars } = TRANSLATIONS[lang];
+      expect(simulator.radarTitle.trim().length).toBeGreaterThan(0);
+      expect(simulator.radarSubtitle.trim().length).toBeGreaterThan(0);
+      expect(simulator.radarSimulateButton.trim().length).toBeGreaterThan(0);
+      expect(simulator.radarAllCrossedTitle.trim().length).toBeGreaterThan(0);
+      expect(simulator.radarAllCrossedBody.trim().length).toBeGreaterThan(0);
+      expect(simulator.radarTriggersLabel.trim().length).toBeGreaterThan(0);
+
+      expect(dashboard.actionPlanButton.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanTitle.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanSubtitle.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanCopy.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanCopied.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanDownload.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanDisclaimer.trim().length).toBeGreaterThan(0);
+      expect(dashboard.actionPlanReportHeader.trim().length).toBeGreaterThan(0);
+
+      expect(circulars.briefTitle.trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFitLabel.trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFitStatuses["direct-match"].trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFitStatuses["threshold-watch"].trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFitStatuses["not-applicable"].trim().length).toBeGreaterThan(0);
+      expect(circulars.briefDriversLabel.trim().length).toBeGreaterThan(0);
+      expect(circulars.briefBreakdownLabel.trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFirstStepLabel.trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFirstSteps["draft-and-verify"].trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFirstSteps["monitor-threshold"].trim().length).toBeGreaterThan(0);
+      expect(circulars.briefFirstSteps["no-action-ca-check"].trim().length).toBeGreaterThan(0);
+      expect(circulars.briefCaLabel.trim().length).toBeGreaterThan(0);
+      expect(circulars.briefCaRecommended.trim().length).toBeGreaterThan(0);
+      expect(circulars.briefCaOptional.trim().length).toBeGreaterThan(0);
+      expect(Object.keys(circulars.briefDriverLabels)).toHaveLength(9);
+      for (const label of Object.values(circulars.briefDriverLabels)) {
+        expect(label.trim().length).toBeGreaterThan(0);
+      }
     }
   });
 });

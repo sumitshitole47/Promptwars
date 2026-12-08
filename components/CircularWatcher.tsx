@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertCircle,
   BellRing,
   CheckCircle2,
   Loader2,
   Send,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { isRuleApplicable } from "@/lib/complianceEngine";
+import { evaluateCompliance, isRuleApplicable } from "@/lib/complianceEngine";
 import {
   getLocalizedRule,
   getLocalizedSampleCircular,
@@ -17,6 +18,10 @@ import {
   localizeValidationError,
   TRANSLATIONS,
 } from "@/lib/i18n";
+import {
+  buildCircularImpactBrief,
+  type ProfileDriver,
+} from "@/lib/insightHelpers";
 import { COMPLIANCE_RULES, SAMPLE_CIRCULARS } from "@/lib/rulesData";
 import { validateCircularText } from "@/lib/validators";
 import type {
@@ -46,6 +51,30 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
 
   const activeSummaryLang = summaryLangOverride ?? language;
   const isLoading = loadingTarget !== null;
+
+  const evaluatedRules = useMemo(() => {
+    const ev = evaluateCompliance(profile);
+    return [...ev.applicable, ...ev.exempt];
+  }, [profile]);
+
+  const impactBrief = useMemo(() => {
+    if (!result) return null;
+    return buildCircularImpactBrief(result, profile, evaluatedRules);
+  }, [result, profile, evaluatedRules]);
+
+  function formatDriverValue(driver: ProfileDriver): string {
+    if (typeof driver.value === "boolean") {
+      return driver.value ? t.profile.yes : t.profile.no;
+    }
+    if (driver.key === "turnoverLakhs") {
+      return `₹${driver.value}${t.simulator.lakhShort}`;
+    }
+    if (driver.key === "pollutionCategory") {
+      const cat = String(driver.value) as keyof typeof t.profile.pollutionShort;
+      return t.profile.pollutionShort[cat] ?? String(driver.value);
+    }
+    return String(driver.value);
+  }
 
   async function runTriage(
     payload: { circularId?: string; circularText?: string },
@@ -409,6 +438,105 @@ export function CircularWatcher({ profile, language }: CircularWatcherProps) {
               {result.summary[activeSummaryLang]}
             </p>
           </div>
+
+          {/* 5-Point Shop-Floor Glass-Box Impact Brief */}
+          {impactBrief && (
+            <div className="mt-5 rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck
+                    className="h-4 w-4 text-indigo-700"
+                    aria-hidden="true"
+                  />
+                  <h4 className="text-xs font-bold tracking-wide text-indigo-950 uppercase">
+                    {t.circulars.briefTitle}
+                  </h4>
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                    impactBrief.applicabilityStatus === "direct-match"
+                      ? "bg-emerald-100 text-emerald-900"
+                      : impactBrief.applicabilityStatus === "threshold-watch"
+                        ? "bg-amber-100 text-amber-900"
+                        : "bg-slate-200 text-slate-800"
+                  }`}
+                >
+                  {t.circulars.briefFitLabel}:{" "}
+                  {t.circulars.briefFitStatuses[impactBrief.applicabilityStatus]}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {/* 2. Profile Drivers */}
+                <div className="rounded-lg border border-indigo-100 bg-white p-3">
+                  <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                    {t.circulars.briefDriversLabel}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {impactBrief.profileDrivers.map((driver) => (
+                      <span
+                        key={driver.key}
+                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-800"
+                      >
+                        <span className="text-slate-500">
+                          {t.circulars.briefDriverLabels[driver.key]}:
+                        </span>{" "}
+                        <span className="font-semibold">
+                          {formatDriverValue(driver)}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3. Rule Breakdown */}
+                <div className="rounded-lg border border-indigo-100 bg-white p-3">
+                  <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                    {t.circulars.briefBreakdownLabel}
+                  </p>
+                  <p className="mt-2 text-xs font-semibold text-slate-800">
+                    <span className="text-emerald-700">
+                      {impactBrief.matchedApplicableCount}{" "}
+                      {t.circulars.briefApplicableUnit}
+                    </span>
+                    <span className="mx-1.5 text-slate-400">/</span>
+                    <span className="text-slate-600">
+                      {impactBrief.matchedExemptCount}{" "}
+                      {t.circulars.briefExemptUnit}
+                    </span>
+                  </p>
+                </div>
+
+                {/* 4. First Concrete Step */}
+                <div className="rounded-lg border border-indigo-100 bg-white p-3">
+                  <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                    {t.circulars.briefFirstStepLabel}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
+                    {t.circulars.briefFirstSteps[impactBrief.firstStepKey]}
+                  </p>
+                </div>
+
+                {/* 5. Verification & CA Note */}
+                <div
+                  className={`rounded-lg border p-3 ${
+                    impactBrief.caReviewNeeded
+                      ? "border-amber-200 bg-amber-50/70"
+                      : "border-emerald-200 bg-emerald-50/50"
+                  }`}
+                >
+                  <p className="text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
+                    {t.circulars.briefCaLabel}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
+                    {impactBrief.caReviewNeeded
+                      ? t.circulars.briefCaRecommended
+                      : t.circulars.briefCaOptional}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>
