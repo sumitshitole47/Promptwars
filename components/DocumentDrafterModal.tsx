@@ -228,35 +228,41 @@ export function DocumentDrafterModal({
         }
         pressedOutsideRef.current = false;
       }}
-      className="m-auto w-[min(94vw,56rem)] max-w-4xl rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+      className="m-auto w-[min(94vw,56rem)] max-w-4xl rounded-2xl border border-slate-200/90 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-xs"
     >
       {rule && (() => {
         const localizedRule = getLocalizedRule(rule, language);
         return (
         <div className="flex max-h-[88vh] flex-col print:max-h-none">
           {/* Modal Header (hidden on print) */}
-          <div className="no-print flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+          <div className="no-print flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50/75 px-5 py-4 sm:px-6">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1
                   id="drafter-modal-title"
-                  className="text-base font-bold text-slate-900 sm:text-lg"
+                  className="text-base leading-snug font-bold text-slate-900 sm:text-lg"
                 >
                   {localizedRule.name}
                 </h1>
                 {result && (
                   <>
-                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs leading-snug font-semibold text-indigo-800">
                       {t.modal.languageBadgePrefix}{" "}
                       {t.modal.languageNames[result.language]}
                     </span>
-                    <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs leading-snug font-semibold ${
+                        result.source === "ai"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-amber-200 bg-amber-50 text-amber-900"
+                      }`}
+                    >
                       {t.modal.sources[result.source]}
                     </span>
                   </>
                 )}
               </div>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-1 text-xs leading-snug text-slate-600">
                 {localizedRule.documentType}
               </p>
             </div>
@@ -265,20 +271,20 @@ export function DocumentDrafterModal({
               type="button"
               onClick={onClose}
               aria-label={t.modal.close}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition hover:bg-slate-100 hover:text-slate-900 sm:min-h-9 sm:min-w-9 sm:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           {/* Modal Body */}
-          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6 print:overflow-visible print:p-0">
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6 print:overflow-visible print:p-0">
             {loading && (
               <div className="no-print space-y-3 py-6" aria-busy="true">
                 <p className="text-sm font-semibold text-slate-800">
                   {t.modal.loadingTitle}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   {t.modal.loadingSubtitle}
                 </p>
                 <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
@@ -294,14 +300,14 @@ export function DocumentDrafterModal({
                 className="no-print rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
               >
                 <p className="font-bold">{t.modal.errorTitle}</p>
-                <p className="mt-1 text-xs">{error}</p>
+                <p className="mt-1 text-xs leading-relaxed">{error}</p>
                 <button
                   type="button"
                   onClick={() => void fetchDraft(rule, language)}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                  className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 focus-visible:ring-2 focus-visible:ring-rose-700/30"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.modal.retry}
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t.modal.retry}</span>
                 </button>
               </div>
             )}
@@ -310,25 +316,25 @@ export function DocumentDrafterModal({
               <>
                 {/* Language mismatch regenerate bar */}
                 {result.language !== language && (
-                  <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-950">
-                    <span>{t.modal.languageMismatchHint}</span>
+                  <div className="no-print flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-950">
+                    <span className="leading-snug">{t.modal.languageMismatchHint}</span>
                     <button
                       type="button"
                       onClick={() => void fetchDraft(rule, language)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 font-semibold text-white hover:bg-indigo-700 sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t.modal.regenerate}
+                      <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{t.modal.regenerate}</span>
                     </button>
                   </div>
                 )}
 
                 {/* Missing Fields Verification Checklist (hidden on print) */}
-                <div className="no-print rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <h2 className="text-xs font-bold tracking-wide text-slate-800 uppercase">
+                <div className="no-print rounded-xl border border-slate-200/90 bg-slate-50/90 p-4">
+                  <h2 className="text-xs leading-snug font-bold tracking-wide text-slate-800 uppercase">
                     {t.modal.checklistTitle}
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
                     {t.modal.checklistSubtitle}
                   </p>
                   {result.missingFields.length === 0 ? (
@@ -336,7 +342,7 @@ export function DocumentDrafterModal({
                       {t.modal.checklistEmpty}
                     </p>
                   ) : (
-                    <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {result.missingFields.map((field, index) => {
                         const checkboxId = `missing-field-${index}`;
                         const checked = Boolean(checkedFields[field]);
@@ -344,10 +350,10 @@ export function DocumentDrafterModal({
                           <label
                             key={field}
                             htmlFor={checkboxId}
-                            className={`flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-xs transition ${
+                            className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-xs leading-snug transition sm:min-h-10 ${
                               checked
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-900 line-through"
-                                : "border-slate-200 bg-white text-slate-800"
+                                : "border-slate-200 bg-white text-slate-800 hover:border-slate-300"
                             }`}
                           >
                             <input
@@ -355,9 +361,9 @@ export function DocumentDrafterModal({
                               type="checkbox"
                               checked={checked}
                               onChange={() => toggleField(field)}
-                              className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                              className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                             />
-                            <span>{field}</span>
+                            <span className="min-w-0">{field}</span>
                           </label>
                         );
                       })}
@@ -368,7 +374,7 @@ export function DocumentDrafterModal({
                 {/* Printable Draft Container */}
                 <div
                   id="printable-draft"
-                  className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+                  className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
                 >
                   <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
                     <div className="flex items-start gap-2">
@@ -376,7 +382,7 @@ export function DocumentDrafterModal({
                         className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
                         aria-hidden="true"
                       />
-                      <div>
+                      <div className="leading-relaxed">
                         <span className="font-bold">
                           {t.modal.disclaimerLabel}:{" "}
                         </span>
@@ -387,7 +393,7 @@ export function DocumentDrafterModal({
 
                   <pre
                     lang={result.language}
-                    className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-900 sm:text-[13px]"
+                    className="rounded-lg border border-slate-200/70 bg-slate-50/70 p-4 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-slate-900 sm:text-[13px] print:border-0 print:bg-white print:p-0"
                   >
                     {renderHighlightedText(result.documentText)}
                   </pre>
@@ -397,27 +403,27 @@ export function DocumentDrafterModal({
           </div>
 
           {/* Modal Footer Actions (hidden on print) */}
-          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
+          <div className="no-print flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-2">
               {result && (
                 <>
                   <button
                     type="button"
                     onClick={() => void handleCopy()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs leading-snug font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-100 sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                   >
                     {copied ? (
                       <>
                         <Check
-                          className="h-3.5 w-3.5 text-emerald-600"
+                          className="h-3.5 w-3.5 shrink-0 text-emerald-700"
                           aria-hidden="true"
                         />
                         <span aria-live="polite">{t.modal.copied}</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t.modal.copy}
+                        <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t.modal.copy}</span>
                       </>
                     )}
                   </button>
@@ -425,19 +431,19 @@ export function DocumentDrafterModal({
                   <button
                     type="button"
                     onClick={handleDownload}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs leading-snug font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-100 sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                   >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.modal.download}
+                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{t.modal.download}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handlePrint}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs leading-snug font-semibold text-white shadow-xs transition hover:bg-indigo-700 sm:min-h-9 sm:rounded-lg sm:px-3.5 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                   >
-                    <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.modal.print}
+                    <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{t.modal.print}</span>
                   </button>
                 </>
               )}
@@ -446,7 +452,7 @@ export function DocumentDrafterModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs leading-snug font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-100 hover:text-slate-900 sm:min-h-9 sm:rounded-lg sm:px-3.5 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
             >
               {t.modal.close}
             </button>

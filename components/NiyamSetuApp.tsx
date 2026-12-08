@@ -191,7 +191,7 @@ export function NiyamSetuApp() {
           <div
             role="tablist"
             aria-label={t.tabs.tablistAria}
-            className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs"
+            className="flex flex-wrap gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-sm"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -205,14 +205,14 @@ export function NiyamSetuApp() {
                   aria-selected={selected}
                   aria-controls={`tabpanel-${tab.id}`}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:flex-initial ${
+                  className={`relative inline-flex min-h-11 min-w-0 flex-1 basis-[10rem] items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-center text-sm leading-snug font-semibold transition sm:basis-auto sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
                     selected
-                      ? "bg-indigo-600 text-white shadow-xs"
-                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                      ? "border-indigo-600 bg-indigo-600 text-white shadow-sm after:absolute after:inset-x-4 after:bottom-1 after:border-b-2 after:border-indigo-100"
+                      : "border-transparent text-slate-700 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{tab.label}</span>
+                  <span className="min-w-0">{tab.label}</span>
                 </button>
               );
             })}

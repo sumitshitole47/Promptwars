@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #f8fafc;
   --foreground: #0f172a;
+}
+
+html {
+  scroll-padding-top: 7.5rem;
 }
 
 @theme inline {

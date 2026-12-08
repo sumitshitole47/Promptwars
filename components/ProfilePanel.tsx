@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   AlertCircle,
   Building2,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   MapPin,
@@ -135,15 +136,22 @@ export function ProfilePanel({
     "red",
   ];
 
+  const pollutionChipStyles: Record<PollutionCategory, string> = {
+    white: "border-slate-200 bg-white text-slate-700",
+    green: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    orange: "border-amber-200 bg-amber-50 text-amber-900",
+    red: "border-rose-200 bg-rose-50 text-rose-800",
+  };
+
   return (
     <section
       aria-labelledby="workshop-profile-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+      className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2
           id="workshop-profile-heading"
-          className="text-sm font-semibold tracking-wide text-slate-700 uppercase"
+          className="text-sm leading-snug font-semibold tracking-wide text-slate-700 uppercase"
         >
           {t.profile.presetsTitle}
         </h2>
@@ -153,32 +161,32 @@ export function ProfilePanel({
             onClick={() => setIsExpanded((prev) => !prev)}
             aria-expanded={isExpanded}
             aria-controls="profile-editor-panel"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs leading-snug font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-50 sm:min-h-9 sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
           >
             {isExpanded ? (
               <>
-                <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                {t.profile.editButtonHide}
+                <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t.profile.editButtonHide}</span>
               </>
             ) : (
               <>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                {t.profile.editButtonShow}
+                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t.profile.editButtonShow}</span>
               </>
             )}
           </button>
           <button
             type="button"
             onClick={onResetDemo}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs leading-snug font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 sm:min-h-9 sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.profile.resetDemo}
+            <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t.profile.resetDemo}</span>
           </button>
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         {WORKSHOP_PRESETS.map((preset) => {
           const isActive = profilesMatch(profile, preset.profile);
           const localizedPreset = getLocalizedPreset(preset, language);
@@ -188,38 +196,47 @@ export function ProfilePanel({
               type="button"
               onClick={() => onSelectPreset(preset)}
               aria-pressed={isActive}
-              className={`group flex flex-col justify-between rounded-xl border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+              className={`group flex min-h-11 min-w-0 flex-col justify-between rounded-xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
                 isActive
-                  ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600"
-                  : "border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white"
+                  ? "border-indigo-500 bg-indigo-50/40 ring-2 ring-indigo-500 shadow-xs"
+                  : "border-slate-200/90 bg-slate-50/60 hover:border-slate-300 hover:bg-white hover:shadow-xs"
               }`}
             >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-bold text-slate-900">
+              <div className="w-full min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <span className="min-w-0 text-sm leading-snug font-bold text-slate-900">
                     {preset.profile.name}
                   </span>
                   {isActive && (
-                    <span className="shrink-0 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">
-                      {t.profile.activePresetBadge}
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] leading-snug font-semibold text-white">
+                      <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{t.profile.activePresetBadge}</span>
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   {localizedPreset.description}
                 </p>
               </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-700">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                  {preset.profile.location}
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs leading-snug font-medium text-slate-700">
+                <span className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-white px-2 py-0.5 text-slate-700">
+                  <MapPin className="h-3 w-3 shrink-0 text-slate-600" aria-hidden="true" />
+                  <span>{preset.profile.location}</span>
                 </span>
-                <span className="inline-flex items-center gap-1">
-                  <Users className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                  {preset.profile.workers} {t.profile.workersUnit}
+                <span className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-white px-2 py-0.5 text-slate-800 tabular-nums">
+                  <Users className="h-3 w-3 shrink-0 text-indigo-600" aria-hidden="true" />
+                  <span>
+                    {preset.profile.workers} {t.profile.workersUnit}
+                  </span>
                 </span>
-                <span>
+                <span className="inline-flex items-center rounded-md border border-slate-200/80 bg-white px-2 py-0.5 text-slate-800 tabular-nums">
                   ₹{preset.profile.annualTurnoverLakhs} {t.profile.turnoverUnit}
+                </span>
+                <span
+                  className={`inline-flex items-center rounded-md border px-2 py-0.5 font-semibold ${pollutionChipStyles[preset.profile.pollutionCategory]}`}
+                >
+                  {t.profile.mpcbShort}:{" "}
+                  {t.profile.pollutionShort[preset.profile.pollutionCategory]}
                 </span>
               </div>
             </button>
@@ -229,32 +246,41 @@ export function ProfilePanel({
 
       {/* Compact active summary strip when collapsed */}
       {!isExpanded && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
-            <Building2 className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-            {profile.name}
+        <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs leading-snug text-slate-700">
+          <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-slate-900">
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
+            <span>{profile.name}</span>
           </span>
+          <span className="text-slate-600">•</span>
           <span>{profile.location}</span>
-          <span>
+          <span className="text-slate-600">•</span>
+          <span className="tabular-nums">
             {profile.workers} {t.profile.workersUnit} ({profile.contractWorkers}{" "}
             {t.profile.fields.contractWorkers}, {profile.femaleWorkers}{" "}
             {t.profile.fields.femaleWorkers})
           </span>
-          <span>
+          <span className="text-slate-600">•</span>
+          <span className="font-semibold text-slate-900 tabular-nums">
             ₹{profile.annualTurnoverLakhs} {t.profile.turnoverUnit}
           </span>
+          <span className="text-slate-600">•</span>
           <span className="inline-flex items-center gap-1">
-            <Zap className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-            {profile.usesPower
-              ? t.profile.summaryPowerYes
-              : t.profile.summaryPowerNo}
+            <Zap className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+            <span>
+              {profile.usesPower
+                ? t.profile.summaryPowerYes
+                : t.profile.summaryPowerNo}
+            </span>
           </span>
+          <span className="text-slate-600">•</span>
           <span>
             {profile.isHazardous
               ? t.profile.summaryHazardousYes
               : t.profile.summaryHazardousNo}
           </span>
-          <span className="rounded-md bg-white px-2 py-0.5 font-semibold text-slate-800 ring-1 ring-slate-200">
+          <span
+            className={`ml-auto rounded-md border px-2 py-0.5 font-semibold ${pollutionChipStyles[profile.pollutionCategory]}`}
+          >
             {t.profile.mpcbShort}:{" "}
             {t.profile.pollutionShort[profile.pollutionCategory]}
           </span>
@@ -298,7 +324,7 @@ export function ProfilePanel({
                 value={draft.name}
                 maxLength={100}
                 onChange={(e) => handleFieldChange({ name: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               />
             </div>
 
@@ -315,7 +341,7 @@ export function ProfilePanel({
                 value={draft.location}
                 maxLength={120}
                 onChange={(e) => handleFieldChange({ location: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               />
             </div>
 
@@ -330,7 +356,7 @@ export function ProfilePanel({
                 id="profile-sector"
                 value={draft.sector}
                 onChange={(e) => handleFieldChange({ sector: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               >
                 {t.profile.sectorSuggestions.map((s) => (
                   <option key={s.value} value={s.value}>
@@ -358,7 +384,7 @@ export function ProfilePanel({
                 step={1}
                 value={draft.workers}
                 onChange={(e) => handleFieldChange({ workers: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               />
             </div>
 
@@ -379,7 +405,7 @@ export function ProfilePanel({
                 onChange={(e) =>
                   handleFieldChange({ contractWorkers: e.target.value })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               />
             </div>
 
@@ -400,7 +426,7 @@ export function ProfilePanel({
                 onChange={(e) =>
                   handleFieldChange({ femaleWorkers: e.target.value })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               />
             </div>
 
@@ -421,7 +447,7 @@ export function ProfilePanel({
                 onChange={(e) =>
                   handleFieldChange({ annualTurnoverLakhs: e.target.value })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               />
             </div>
 
@@ -440,7 +466,7 @@ export function ProfilePanel({
                     pollutionCategory: e.target.value as PollutionCategory,
                   })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition focus:border-indigo-600 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/25"
               >
                 {pollutionOptions.map((cat) => (
                   <option key={cat} value={cat}>
@@ -450,8 +476,8 @@ export function ProfilePanel({
               </select>
             </div>
 
-            <div className="flex flex-col justify-center gap-2.5 pt-1">
-              <div className="flex items-start gap-2.5">
+            <div className="flex flex-col justify-center gap-1.5 pt-1">
+              <div className="flex min-h-11 items-center gap-2.5 sm:min-h-9">
                 <input
                   id="profile-uses-power"
                   type="checkbox"
@@ -459,20 +485,22 @@ export function ProfilePanel({
                   onChange={(e) =>
                     handleFieldChange({ usesPower: e.target.checked })
                   }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                  className="h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-indigo-600 sm:h-4 sm:w-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                 />
                 <label
                   htmlFor="profile-uses-power"
-                  className="text-xs font-medium text-slate-800"
+                  className="inline-flex min-h-11 cursor-pointer items-center text-xs leading-snug font-medium text-slate-800 sm:min-h-8"
                 >
-                  {t.profile.fields.usesPower}{" "}
-                  <span className="font-semibold text-slate-600">
-                    ({draft.usesPower ? t.profile.yes : t.profile.no})
+                  <span>
+                    {t.profile.fields.usesPower}{" "}
+                    <span className="font-semibold text-slate-700">
+                      ({draft.usesPower ? t.profile.yes : t.profile.no})
+                    </span>
                   </span>
                 </label>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex min-h-11 items-center gap-2.5 sm:min-h-9">
                 <input
                   id="profile-is-hazardous"
                   type="checkbox"
@@ -480,15 +508,17 @@ export function ProfilePanel({
                   onChange={(e) =>
                     handleFieldChange({ isHazardous: e.target.checked })
                   }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600"
+                  className="h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-indigo-600 sm:h-4 sm:w-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                 />
                 <label
                   htmlFor="profile-is-hazardous"
-                  className="text-xs font-medium text-slate-800"
+                  className="inline-flex min-h-11 cursor-pointer items-center text-xs leading-snug font-medium text-slate-800 sm:min-h-8"
                 >
-                  {t.profile.fields.isHazardous}{" "}
-                  <span className="font-semibold text-slate-600">
-                    ({draft.isHazardous ? t.profile.yes : t.profile.no})
+                  <span>
+                    {t.profile.fields.isHazardous}{" "}
+                    <span className="font-semibold text-slate-700">
+                      ({draft.isHazardous ? t.profile.yes : t.profile.no})
+                    </span>
                   </span>
                 </label>
               </div>

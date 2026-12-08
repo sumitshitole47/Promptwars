@@ -9,12 +9,14 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
+  Clock,
   Copy,
   Download,
   ExternalLink,
   FileText,
   IndianRupee,
   ShieldAlert,
+  TrendingUp,
 } from "lucide-react";
 import { getUpcomingDeadlines } from "@/lib/complianceEngine";
 import {
@@ -194,44 +196,54 @@ export function ComplianceDashboard({
     riskScore <= 30
       ? {
           label: t.dashboard.kpiRiskLow,
-          badgeClass: "bg-emerald-100 text-emerald-800",
+          badgeClass: "border border-emerald-200 bg-emerald-100 text-emerald-900",
           barClass: "bg-emerald-600",
+          accentBorder: "border-l-emerald-600",
+          iconBg: "bg-emerald-50 text-emerald-700",
         }
       : riskScore <= 65
         ? {
             label: t.dashboard.kpiRiskMedium,
-            badgeClass: "bg-amber-100 text-amber-800",
-            barClass: "bg-amber-500",
+            badgeClass: "border border-amber-200 bg-amber-100 text-amber-900",
+            barClass: "bg-amber-700",
+            accentBorder: "border-l-amber-700",
+            iconBg: "bg-amber-50 text-amber-800",
           }
         : {
             label: t.dashboard.kpiRiskHigh,
-            badgeClass: "bg-rose-100 text-rose-800",
+            badgeClass: "border border-rose-200 bg-rose-100 text-rose-900",
             barClass: "bg-rose-600",
+            accentBorder: "border-l-rose-600",
+            iconBg: "bg-rose-50 text-rose-700",
           };
 
   return (
     <div className="space-y-6">
-      {/* 3 KPI Summary Cards */}
+      {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+        <div
+          className={`rounded-2xl border border-slate-200/80 border-l-4 ${riskMeta.accentBorder} bg-white p-5 shadow-sm transition-shadow hover:shadow-md`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs leading-snug font-semibold tracking-wide text-slate-600 uppercase">
               {t.dashboard.kpiRiskTitle}
             </span>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${riskMeta.badgeClass}`}
+              className={`rounded-full px-2.5 py-0.5 text-xs leading-snug font-semibold ${riskMeta.badgeClass}`}
             >
               {riskMeta.label}
             </span>
           </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold tracking-tight text-slate-900">
+          <div className="mt-3 flex items-baseline gap-1.5">
+            <span className="text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-4xl">
               {riskScore}
             </span>
-            <span className="text-sm font-medium text-slate-500">/ 100</span>
+            <span className="text-sm font-semibold text-slate-600 tabular-nums">
+              / 100
+            </span>
           </div>
           <div
-            className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+            className="mt-3.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/60"
             role="progressbar"
             aria-valuenow={riskScore}
             aria-valuemin={0}
@@ -245,48 +257,52 @@ export function ComplianceDashboard({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/80 border-l-4 border-l-slate-700 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+            <span className="text-xs leading-snug font-semibold tracking-wide text-slate-600 uppercase">
               {t.dashboard.kpiPenaltyTitle}
             </span>
-            <IndianRupee className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <IndianRupee className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+          <p className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-4xl">
             ₹{INR_FORMATTER.format(evaluation.penaltyExposureRs)}
           </p>
-          <p className="mt-2 text-xs font-medium text-slate-500">
+          <p className="mt-2.5 text-xs leading-snug font-medium text-slate-600">
             {t.dashboard.kpiPenaltyNote}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/80 border-l-4 border-l-indigo-600 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+            <span className="text-xs leading-snug font-semibold tracking-wide text-slate-600 uppercase">
               {t.dashboard.kpiRulesTitle}
             </span>
-            <ShieldAlert className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
-          <div className="mt-2 flex items-baseline gap-4">
-            <div>
-              <span className="text-3xl font-bold tracking-tight text-indigo-700">
+          <div className="mt-3 flex flex-wrap items-baseline gap-4">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-extrabold tracking-tight text-indigo-700 tabular-nums sm:text-4xl">
                 {evaluation.applicable.length}
               </span>
-              <span className="ml-1.5 text-xs font-semibold text-slate-600">
+              <span className="text-xs leading-snug font-semibold text-slate-700">
                 {t.dashboard.kpiApplicableLabel}
               </span>
             </div>
             <div className="h-6 w-px bg-slate-200" aria-hidden="true" />
-            <div>
-              <span className="text-3xl font-bold tracking-tight text-slate-500">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-extrabold tracking-tight text-slate-600 tabular-nums sm:text-4xl">
                 {evaluation.exempt.length}
               </span>
-              <span className="ml-1.5 text-xs font-semibold text-slate-500">
+              <span className="text-xs leading-snug font-semibold text-slate-600">
                 {t.dashboard.kpiExemptLabel}
               </span>
             </div>
           </div>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2.5 text-xs leading-snug text-slate-600 tabular-nums">
             {evaluation.applicable.length + evaluation.exempt.length}{" "}
             {t.dashboard.totalRulesTracked}
           </p>
@@ -296,13 +312,13 @@ export function ComplianceDashboard({
       {/* Upcoming Deadlines Strip */}
       <section
         aria-labelledby="upcoming-deadlines-heading"
-        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+        className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5"
       >
         <div className="flex items-center gap-2">
-          <CalendarClock className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+          <CalendarClock className="h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
           <h3
             id="upcoming-deadlines-heading"
-            className="text-sm font-semibold text-slate-900"
+            className="text-sm leading-snug font-semibold text-slate-900"
           >
             {t.dashboard.deadlinesTitle}
           </h3>
@@ -316,7 +332,7 @@ export function ComplianceDashboard({
             <span className="sr-only">{t.dashboard.deadlinesLoading}</span>
           </div>
         ) : upcomingDeadlines.length === 0 ? (
-          <p className="mt-2.5 text-sm text-slate-600">
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
             {t.dashboard.deadlinesEmpty}
           </p>
         ) : (
@@ -327,30 +343,35 @@ export function ComplianceDashboard({
               return (
                 <div
                   key={item.rule.id}
-                  className={`rounded-xl border p-3 ${
+                  className={`flex flex-col justify-between rounded-xl border p-3.5 transition ${
                     urgent
                       ? "border-amber-300 bg-amber-50/70"
-                      : "border-slate-200 bg-slate-50"
+                      : "border-slate-200/90 bg-slate-50/80"
                   }`}
                 >
-                  <p className="line-clamp-1 text-xs font-bold text-slate-900">
+                  <p className="line-clamp-2 text-xs leading-snug font-bold text-slate-900">
                     {localizedRule.name}
                   </p>
-                  <div className="mt-1.5 flex items-center justify-between text-xs">
-                    <span className="font-mono text-slate-700">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                    <span className="font-mono text-slate-700 tabular-nums">
                       {t.dashboard.dueOn}{" "}
                       {formatDueDate(item.nextDueDate, language)}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-semibold ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] leading-snug font-semibold tabular-nums ${
                         urgent
-                          ? "bg-amber-200/80 text-amber-950"
-                          : "bg-slate-200 text-slate-800"
+                          ? "border border-amber-300 bg-amber-100 text-amber-950"
+                          : "bg-slate-200/90 text-slate-800"
                       }`}
                     >
-                      {item.daysRemaining === 0
-                        ? t.dashboard.dueToday
-                        : `${item.daysRemaining} ${t.dashboard.daysLeft}`}
+                      {urgent && (
+                        <AlertTriangle className="h-3 w-3 shrink-0 text-amber-800" aria-hidden="true" />
+                      )}
+                      <span>
+                        {item.daysRemaining === 0
+                          ? t.dashboard.dueToday
+                          : `${item.daysRemaining} ${t.dashboard.daysLeft}`}
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -361,7 +382,7 @@ export function ComplianceDashboard({
       </section>
 
       {/* Filter Tabs & Category Pills */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div
           role="group"
           aria-label={t.dashboard.filterApplicabilityAria}
@@ -390,10 +411,10 @@ export function ComplianceDashboard({
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
                 aria-pressed={active}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                className={`inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 py-2 text-xs leading-snug font-semibold tabular-nums transition sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
                   active
-                    ? "bg-indigo-600 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    ? "bg-indigo-600 text-white shadow-2xs"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900"
                 }`}
               >
                 {tab.label}
@@ -412,10 +433,10 @@ export function ComplianceDashboard({
               type="button"
               onClick={() => setCategoryFilter("all")}
               aria-pressed={categoryFilter === "all"}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+              className={`inline-flex min-h-11 items-center justify-center rounded-full border px-3.5 py-2 text-xs leading-snug font-medium transition sm:min-h-8 sm:px-3 sm:py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
                 categoryFilter === "all"
                   ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
               }`}
             >
               {t.dashboard.allCategories}
@@ -428,10 +449,10 @@ export function ComplianceDashboard({
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
                   aria-pressed={active}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                  className={`inline-flex min-h-11 items-center justify-center rounded-full border px-3.5 py-2 text-xs leading-snug font-medium transition sm:min-h-8 sm:px-3 sm:py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
                     active
                       ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                   }`}
                 >
                   {t.dashboard.categories[cat]}
@@ -445,18 +466,18 @@ export function ComplianceDashboard({
             onClick={() => setShowActionPlan((prev) => !prev)}
             aria-expanded={showActionPlan}
             aria-controls="readiness-action-plan-panel"
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs leading-snug font-semibold shadow-2xs transition sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
               showActionPlan
                 ? "border-indigo-600 bg-indigo-50 text-indigo-800"
                 : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
             }`}
           >
-            <ClipboardList className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+            <ClipboardList className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
             <span>{t.dashboard.actionPlanButton}</span>
             {showActionPlan ? (
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -467,47 +488,47 @@ export function ComplianceDashboard({
         <section
           id="readiness-action-plan-panel"
           aria-labelledby="readiness-action-plan-heading"
-          className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-xs sm:p-6"
+          className="rounded-2xl border border-indigo-200/70 bg-slate-50/90 p-5 shadow-sm sm:p-6"
         >
-          <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
+          <div className="flex flex-col gap-3 border-b border-indigo-200/60 pb-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3
                   id="readiness-action-plan-heading"
-                  className="text-base font-bold text-slate-900"
+                  className="text-base leading-snug font-bold text-slate-900"
                 >
                   {t.dashboard.actionPlanTitle}
                 </h3>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                <span className="rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-[11px] leading-snug font-semibold text-emerald-900 tabular-nums">
                   {actionPlan.verifiedCount} {t.dashboard.actionPlanVerifiedCount}
                 </span>
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                <span className="rounded-full border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-[11px] leading-snug font-semibold text-amber-900 tabular-nums">
                   {actionPlan.needsCheckCount} {t.dashboard.actionPlanNeedsCheckCount}
                 </span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] leading-snug font-semibold text-slate-700 tabular-nums">
                   {t.dashboard.actionPlanCompliantTitle}: {actionPlan.compliant.length}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 {t.dashboard.actionPlanSubtitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
               <button
                 type="button"
                 onClick={handleCopyActionPlan}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs leading-snug font-semibold text-slate-800 shadow-2xs transition hover:bg-slate-100 sm:min-h-9 sm:rounded-lg sm:px-3.5 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
               >
                 {actionPlanCopied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                    {t.dashboard.actionPlanCopied}
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+                    <span>{t.dashboard.actionPlanCopied}</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.dashboard.actionPlanCopy}
+                    <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{t.dashboard.actionPlanCopy}</span>
                   </>
                 )}
               </button>
@@ -515,26 +536,29 @@ export function ComplianceDashboard({
               <button
                 type="button"
                 onClick={handleDownloadActionPlan}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs leading-snug font-semibold text-white shadow-xs transition hover:bg-indigo-700 sm:min-h-9 sm:rounded-lg sm:px-3.5 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                {t.dashboard.actionPlanDownload}
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t.dashboard.actionPlanDownload}</span>
               </button>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
             {/* Overdue */}
-            <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4">
-              <h4 className="text-xs font-bold tracking-wide text-rose-900 uppercase">
-                {t.dashboard.actionPlanOverdueTitle} ({actionPlan.overdue.length})
+            <div className="rounded-xl border border-rose-200 bg-white p-4 shadow-2xs">
+              <h4 className="flex items-center gap-1.5 text-xs leading-snug font-bold tracking-wide text-rose-900 uppercase tabular-nums">
+                <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-rose-700" aria-hidden="true" />
+                <span>
+                  {t.dashboard.actionPlanOverdueTitle} ({actionPlan.overdue.length})
+                </span>
               </h4>
               {actionPlan.overdue.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="mt-2 text-xs leading-relaxed text-slate-600">
                   {t.dashboard.actionPlanNoneOverdue}
                 </p>
               ) : (
-                <ul className="mt-2 space-y-2">
+                <ul className="mt-2.5 space-y-2">
                   {actionPlan.overdue.map((item) => {
                     const localized = getLocalizedRule(item.rule, language);
                     const dist = getLocalizedDistanceNote(
@@ -545,15 +569,17 @@ export function ComplianceDashboard({
                     return (
                       <li
                         key={item.rule.id}
-                        className="rounded-lg border border-rose-200/80 bg-white p-2.5 text-xs"
+                        className="rounded-lg border border-rose-200/80 bg-rose-50/40 p-2.5 text-xs"
                       >
-                        <p className="font-bold text-slate-900">
+                        <p className="leading-snug font-bold text-slate-900">
                           {localized.name}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-slate-600">
+                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
                           {item.rule.legalBasis}
                         </p>
-                        <p className="mt-1 text-[11px] text-rose-800">{dist}</p>
+                        <p className="mt-1 text-[11px] leading-snug text-rose-800">
+                          {dist}
+                        </p>
                       </li>
                     );
                   })}
@@ -562,27 +588,30 @@ export function ComplianceDashboard({
             </div>
 
             {/* Pending */}
-            <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
-              <h4 className="text-xs font-bold tracking-wide text-amber-900 uppercase">
-                {t.dashboard.actionPlanPendingTitle} ({actionPlan.pending.length})
+            <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-2xs">
+              <h4 className="flex items-center gap-1.5 text-xs leading-snug font-bold tracking-wide text-amber-900 uppercase tabular-nums">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-amber-800" aria-hidden="true" />
+                <span>
+                  {t.dashboard.actionPlanPendingTitle} ({actionPlan.pending.length})
+                </span>
               </h4>
               {actionPlan.pending.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="mt-2 text-xs leading-relaxed text-slate-600">
                   {t.dashboard.actionPlanNonePending}
                 </p>
               ) : (
-                <ul className="mt-2 space-y-2">
+                <ul className="mt-2.5 space-y-2">
                   {actionPlan.pending.map((item) => {
                     const localized = getLocalizedRule(item.rule, language);
                     return (
                       <li
                         key={item.rule.id}
-                        className="rounded-lg border border-amber-200/80 bg-white p-2.5 text-xs"
+                        className="rounded-lg border border-amber-200/80 bg-amber-50/40 p-2.5 text-xs"
                       >
-                        <p className="font-bold text-slate-900">
+                        <p className="leading-snug font-bold text-slate-900">
                           {localized.name}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-slate-600">
+                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
                           {localized.verifyNote}
                         </p>
                       </li>
@@ -593,20 +622,23 @@ export function ComplianceDashboard({
             </div>
 
             {/* Next Growth Cliffs */}
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
-              <h4 className="text-xs font-bold tracking-wide text-indigo-900 uppercase">
-                {t.dashboard.actionPlanCliffsTitle} ({cliffs.length})
+            <div className="rounded-xl border border-indigo-200 bg-white p-4 shadow-2xs">
+              <h4 className="flex items-center gap-1.5 text-xs leading-snug font-bold tracking-wide text-indigo-900 uppercase tabular-nums">
+                <TrendingUp className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
+                <span>
+                  {t.dashboard.actionPlanCliffsTitle} ({cliffs.length})
+                </span>
               </h4>
               {cliffs.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="mt-2 text-xs leading-relaxed text-slate-600">
                   {t.dashboard.actionPlanNoCliffs}
                 </p>
               ) : (
-                <ul className="mt-2 space-y-2">
+                <ul className="mt-2.5 space-y-2">
                   {cliffs.map((cliff) => (
                     <li
                       key={`${cliff.metric}-${cliff.targetValue}`}
-                      className="rounded-lg border border-indigo-200/80 bg-white p-2.5 text-xs font-medium text-slate-800"
+                      className="rounded-lg border border-indigo-200/80 bg-indigo-50/40 p-2.5 text-xs leading-snug font-medium text-slate-800 tabular-nums"
                     >
                       {formatCliffLabel(cliff)}
                     </li>
@@ -616,7 +648,7 @@ export function ComplianceDashboard({
             </div>
           </div>
 
-          <p className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+          <p className="mt-4 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs leading-relaxed text-slate-700">
             {t.dashboard.actionPlanDisclaimer}
           </p>
         </section>
@@ -643,51 +675,55 @@ export function ComplianceDashboard({
             return (
               <article
                 key={rule.id}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition ${
-                  applies ? "border-slate-200" : "border-slate-200/80 bg-slate-50/50"
+                className={`flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition-shadow hover:shadow-md ${
+                  applies
+                    ? "border-slate-200/80 bg-white"
+                    : "border-slate-200/80 bg-slate-50/75"
                 }`}
               >
-                <div>
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${CATEGORY_COLORS[rule.category]}`}
+                        className={`rounded-full border px-2.5 py-0.5 text-xs leading-snug font-semibold ${CATEGORY_COLORS[rule.category]}`}
                       >
                         {t.dashboard.categories[rule.category]}
                       </span>
                       {rule.verificationStatus === "verified" &&
                       rule.lastVerified ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          {rule.verifyNote.toLowerCase().includes("secondary")
-                            ? t.dashboard.verifiedSecondaryPrefix
-                            : t.dashboard.verifiedPrefix}{" "}
-                          ({rule.lastVerified})
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs leading-snug font-semibold text-emerald-800 tabular-nums">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>
+                            {rule.verifyNote.toLowerCase().includes("secondary")
+                              ? t.dashboard.verifiedSecondaryPrefix
+                              : t.dashboard.verifiedPrefix}{" "}
+                            ({rule.lastVerified})
+                          </span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-                          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                          {t.dashboard.needsVerification}
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs leading-snug font-semibold text-amber-900">
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t.dashboard.needsVerification}</span>
                         </span>
                       )}
                     </div>
 
                     {!applies && (
-                      <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                      <span className="shrink-0 rounded-full border border-slate-300/70 bg-slate-200/80 px-2.5 py-0.5 text-xs leading-snug font-semibold text-slate-700">
                         {t.dashboard.exemptBadge}
                       </span>
                     )}
                   </div>
 
-                  <h4 className="mt-3 text-base font-bold text-slate-900">
+                  <h4 className="mt-3 text-base leading-snug font-bold text-slate-900">
                     {localizedRule.name}
                   </h4>
-                  <p className="mt-0.5 text-xs font-medium text-slate-600">
+                  <p className="mt-0.5 text-xs leading-snug font-medium text-slate-600">
                     {rule.legalBasis}
                   </p>
 
                   {rule.replacesAct && (
-                    <p className="mt-2 inline-block rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700">
+                    <p className="mt-2.5 inline-block rounded-md border border-slate-200/80 bg-slate-100/80 px-2.5 py-1 text-xs leading-snug text-slate-700">
                       <span className="font-semibold">
                         {t.dashboard.replacesPrefix}
                       </span>{" "}
@@ -695,17 +731,17 @@ export function ComplianceDashboard({
                     </p>
                   )}
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
+                  <p className="mt-3 text-sm leading-relaxed text-slate-700">
                     {localizedRule.plainExplanation}
                   </p>
 
                   {rule.verificationStatus === "needs-check" && (
-                    <p className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-950">
+                    <p className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50/75 px-3 py-2 text-xs leading-relaxed text-amber-950">
                       {localizedRule.verifyNote}
                     </p>
                   )}
 
-                  <p className="mt-2.5 text-xs font-medium text-slate-600">
+                  <p className="mt-2.5 text-xs leading-snug font-medium text-slate-600 tabular-nums">
                     {localizedDistanceNote}
                   </p>
                 </div>
@@ -717,10 +753,10 @@ export function ComplianceDashboard({
                         href={rule.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        className="inline-flex min-h-11 items-center gap-1.5 text-xs leading-snug font-semibold text-indigo-700 hover:text-indigo-900 hover:underline sm:min-h-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 rounded"
                       >
-                        {t.dashboard.officialSource}
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t.dashboard.officialSource}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       </a>
                     )}
                   </div>
@@ -730,26 +766,26 @@ export function ComplianceDashboard({
                       <div
                         role="group"
                         aria-label={`${t.dashboard.statusLabel}: ${localizedRule.name}`}
-                        className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+                        className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-100 p-0.5 sm:flex-nowrap sm:rounded-lg"
                       >
                         {STATUS_OPTIONS.map((st) => {
                           const selected = currentStatus === st;
                           const selectedStyle =
                             st === "compliant"
-                              ? "bg-emerald-600 text-white"
+                              ? "bg-emerald-700 text-white shadow-2xs"
                               : st === "pending"
-                                ? "bg-amber-500 text-white"
-                                : "bg-rose-600 text-white";
+                                ? "bg-amber-700 text-white shadow-2xs"
+                                : "bg-rose-600 text-white shadow-2xs";
                           return (
                             <button
                               key={st}
                               type="button"
                               onClick={() => onStatusChange(rule.id, st)}
                               aria-pressed={selected}
-                              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
+                              className={`inline-flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-xs leading-snug font-semibold transition sm:min-h-8 sm:rounded-md sm:px-2.5 sm:py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30 ${
                                 selected
                                   ? selectedStyle
-                                  : "text-slate-700 hover:bg-white"
+                                  : "text-slate-700 hover:bg-white hover:text-slate-900"
                               }`}
                             >
                               {t.dashboard.statuses[st]}
@@ -761,10 +797,10 @@ export function ComplianceDashboard({
                       <button
                         type="button"
                         onClick={() => onDraftClick(rule)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs leading-snug font-semibold text-white shadow-2xs transition hover:bg-indigo-700 sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600/30"
                       >
-                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t.dashboard.draftPaperwork}
+                        <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t.dashboard.draftPaperwork}</span>
                       </button>
                     </div>
                   )}
